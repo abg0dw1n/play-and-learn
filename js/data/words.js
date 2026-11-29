@@ -9,8 +9,6 @@ export const WORDS = {
   U: ['umbrella', '☂️'], V: ['volcano', '🌋'], W: ['whale', '🐳'], Y: ['yo-yo', '🪀'], Z: ['zebra', '🦓'],
 };
 
-export const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-
 /** Answer choices grow by one every two levels, up to max. */
 export function choiceCount(level, min, max) {
   return Math.min(min + Math.floor((level - 1) / 2), max);

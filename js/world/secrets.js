@@ -89,7 +89,6 @@ export function powersOwned(owned = []) {
 }
 export const treasuresOwned = () => TREASURES.filter((t) => foundSecrets().some((id) => secretById(id).reward.treasure === t.emoji));
 export const allCreatures = () => [...HATCHLINGS, ...LEGENDARY_HATCHLINGS];
-export const creatureName = (e) => allCreatures().find((c) => c.emoji === e)?.name;
 export const isLegendaryCreature = (e) => LEGENDARY_HATCHLINGS.some((c) => c.emoji === e);
 
 /** The magic egg: how far along it is. */

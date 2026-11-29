@@ -51,10 +51,6 @@ export function coloringPage(title, body) {
 }
 
 /* ---- extra detail for older kids: patterns and busy backgrounds ---- */
-/** Three layers of rolling hills (more parts to color). */
-export const hills3 = (y = 600) => path(`M0 ${y - 40} Q120 ${y - 120} 260 ${y - 60} T520 ${y - 80} T650 ${y - 50} L650 800 L0 800 Z`)
-  + path(`M0 ${y + 10} Q180 ${y - 50} 360 ${y + 10} T650 ${y} L650 800 L0 800 Z`)
-  + path(`M0 ${y + 80} Q220 ${y + 30} 420 ${y + 85} T650 ${y + 70} L650 800 L0 800 Z`);
 /** A string of party flags between two points. */
 export function bunting(x1, y1, x2, y2, n = 8, sag = 40) {
   let o = line(`M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + sag * 2} ${x2} ${y2}`, 2.5);
@@ -88,13 +84,6 @@ export function meadow(y = 700, seed = 1) {
 /** Polka dots / hearts scattered inside an area (they become extra parts to color). */
 export function scatter(points, kind = 'dot', size = 7) {
   return points.map(([x, y]) => (kind === 'heart' ? heart(x, y - size, size / 22) : kind === 'star' ? star(x, y, size, 2) : circle(x, y, size, 2))).join('');
-}
-/** Brick lines over a wall. */
-export function bricks(x, y, w, h, bw = 34, bh = 18) {
-  let d = '';
-  for (let r = 1; r * bh < h; r++) d += `M${x} ${y + r * bh} L${x + w} ${y + r * bh} `;
-  for (let r = 0; r * bh < h; r++) for (let c = (r % 2) * bw / 2; c < w; c += bw) if (c > 0) d += `M${x + c} ${y + r * bh} L${x + c} ${y + Math.min((r + 1) * bh, h)} `;
-  return line(d, 1.6);
 }
 
 /* ---- organic shapes (soft, hand-drawn look) ---- */

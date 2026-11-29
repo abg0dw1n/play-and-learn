@@ -46,7 +46,6 @@ export const ART = [
     ['poly', 'purple', [24, 54, 76, 54, 68, 92, 32, 92]], ['ellipse', 'pink', 50, 48, 30, 16], ['ellipse', 'pink', 50, 34, 22, 14],
     ['ellipse', 'pink', 50, 22, 13, 9], ['circle', 'red', 50, 10, 6], ['rect', 'blue', 36, 40, 4, 4], ['rect', 'green', 58, 30, 4, 4], ['rect', 'orange', 44, 52, 4, 4]] },
 ];
-export const artById = (id) => ART.find((a) => a.id === id);
 
 const inside = (s, x, y) => {
   const [type, , ...p] = s;

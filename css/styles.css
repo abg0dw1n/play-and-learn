@@ -143,22 +143,6 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .choice.hint { animation: pulse 1s ease-in-out infinite; }
 .locked .choice:not(.right) { opacity: .35; }
 
-/* Counting grid: rows of five like a ten-frame */
-.count-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: min(100%, 620px); }
-.count-grid[data-n="1"] { grid-template-columns: minmax(0, 120px); justify-content: center; }
-.count-grid[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 120px)); justify-content: center; }
-.count-grid[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 120px)); justify-content: center; }
-.count-grid[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 120px)); justify-content: center; }
-.count-item {
-  position: relative; aspect-ratio: 1 / 1; border: 0; border-radius: 22px; background: rgba(255,255,255,.8);
-  font-size: clamp(2.4rem, 9vw, 4.4rem); box-shadow: 0 5px 0 rgba(0,0,0,.08);
-}
-.count-item[data-count] { background: #fff7cc; }
-/* More than 10 objects: two rows of ten (four rows of five on phones), smaller tiles */
-.count-grid.many { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; width: min(100%, 900px); }
-.count-grid.many .count-item { font-size: clamp(1.6rem, 4.4vw, 2.8rem); border-radius: 14px; }
-.count-grid.many .badge { top: -6px; right: -6px; min-width: 26px; height: 26px; font-size: 1rem; }
-@media (max-width: 600px) { .count-grid.many { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .badge {
   position: absolute; top: -8px; right: -8px; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 999px;
   background: #4d96ff; color: #fff; font-size: 1.4rem; font-weight: 700; display: grid; place-items: center;
