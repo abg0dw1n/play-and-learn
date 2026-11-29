@@ -26,3 +26,12 @@ The live site is plain static files: **no dependencies, no build step, nothing f
   signed URLs expire in 1 hour; stored values are never injected as HTML; tokens are HMAC-signed and expire; CORS allows only this site.
 - Known and accepted: the passcode hash uses 100k PBKDF2 rounds; tokens last 30 days and the Lock button only clears the local copy
   (changing the passcode signs out every device); Google Fonts is loaded from Google, so a visitor's IP reaches Google.
+
+**2026-11-29 code audit** (whole repo: client, worksheet service, tests, lint, dead code, docs).
+- Fixed: the lint config checked no files (now checks all 61); the worksheet API now refuses oversized bodies before it parses them
+  (JSON 128 KB, uploads 16 MB + headroom), with a regression test; unused code removed; the My World browser test no longer fails on
+  blocked third-party fonts.
+- Verified in the browser (all screens): no runtime errors and no stray `null`/`false` text.
+- **Not yet verified:** row-level security on the worksheet tables and the bucket's file-type and size limits. The live project was
+  unreachable during this audit, so the claims above still need checking against the database. The `worksheets` edge function must be
+  redeployed to pick up the body-size change.
