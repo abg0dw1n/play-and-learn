@@ -9,6 +9,8 @@ const TOKEN_DAYS = 30;
 const MAX_PAGES = 20;
 const MAX_IMAGE = 8 * 1024 * 1024;
 const MAX_PDF = 16 * 1024 * 1024;
+const MAX_BODY = MAX_PDF + 1024 * 1024; // a PDF plus its form fields
+const MAX_JSON = 128 * 1024;            // notes are capped at 20,000 characters
 const SIGNED_SECONDS = 60 * 60;
 const PBKDF2_ROUNDS = 100_000;
 
@@ -116,16 +118,23 @@ export function createHandler({ db, storage, allowedOrigins = [], now = () => Da
     if (req.method === 'GET') return reply(req, 200, { ok: true, hasPasscode: !!(await db.getSetting('pass_hash')) });
     if (req.method !== 'POST') return fail(req, 405, 'Not allowed.');
 
+    // Refuse oversized bodies before anything is read into memory (this runs before sign-in, so it must be cheap).
     const type = req.headers.get('content-type') || '';
+    const multipart = type.includes('multipart/form-data');
+    const declared = Number(req.headers.get('content-length') || 0);
+    if (declared > (multipart ? MAX_BODY : MAX_JSON)) return fail(req, 413, 'That file is too big.');
+
     let input = {};
     let file = null;
-    if (type.includes('multipart/form-data')) {
+    if (multipart) {
       const form = await req.formData();
       for (const [k, v] of form.entries()) {
         if (typeof v === 'string') input[k] = v; else if (k === 'file') file = v;
       }
     } else {
-      try { input = await req.json(); } catch { return fail(req, 400, 'Bad request.'); }
+      const text = await req.text();
+      if (text.length > MAX_JSON) return fail(req, 413, 'That file is too big.');
+      try { input = JSON.parse(text); } catch { return fail(req, 400, 'Bad request.'); }
     }
     if (!input || typeof input !== 'object' || Array.isArray(input)) return fail(req, 400, 'Bad request.');
     const action = input.action;

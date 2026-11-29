@@ -152,5 +152,11 @@ clock += 60 * 60 * 1000;
 r = await call({ action: 'setup', passcode: 'short7!' });
 ok(r.status === 409 || r.status === 400, 'passcodes under 8 characters are not accepted for new setup');
 
+{
+  // An oversized body is refused before it is parsed, even with no sign-in.
+  const big = await call({ action: 'status', pad: 'x'.repeat(200 * 1024) });
+  ok(big.status === 413, 'oversized JSON body is refused before parsing (no sign-in needed)');
+}
+
 console.log(problems ? `\n${problems} PROBLEM(S)` : '\nALL WORKSHEET API CHECKS PASSED');
 process.exit(problems ? 1 : 0);
