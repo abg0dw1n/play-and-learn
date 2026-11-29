@@ -2,7 +2,8 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 430, height: 900 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage(); const errs = [];
-page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+page.on('pageerror', (e) => errs.push(String(e))); // Console errors from this site count; a failed load from another site (e.g. Google Fonts blocked in a sandbox) does not.
+page.on('console', (m) => { if (m.type() === 'error' && (!/Failed to load resource/.test(m.text()) || m.location().url.startsWith('http://127.0.0.1:8091'))) errs.push(m.text()); });
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log(c ? '  ok -' : '  FAIL -', m); };
 const U = 'http://127.0.0.1:8091/';
 await page.goto(U);
