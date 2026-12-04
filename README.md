@@ -110,6 +110,15 @@ then make its voice clips (name + "Wow! A rare sticker! You got …" line; see `
 - **Grown-ups:** a reward goal ("20 new stickers = ice cream", shown as a bar in My World) and a progress summary. **Print & Color** has a My World poster and a sticker sheet.
 - Saved fields (`shinies, decor, world, gifts, giftTick, daily, goal, secrets, hat, hatched, eggN, giftsOpened, visited, treats, pets`) are repaired in `store.load` and cleared by Reset progress. Every spoken line needs clips in both voices (`tools/ui-lines.json`).
 
+## First-try scoring (no reward for guessing)
+In the learning games (`js/core/choice-game.js`) only an answer right on the **first try** earns a gold star; a round that
+took more tries gets a hollow practice dot. A wrong tap very soon after the question or the last tap pauses the answers
+("Slow down. Listen, then pick!"); a second miss shows the answer and turns the other choices off, so she sees it instead
+of guessing. Two hard rounds in a row step the level down. At the end, the sticker, star, egg warmth, treats and gift
+progress need **60% right on the first try** (`PASS` in `js/core/finish.js`: 5 of 8); below that she gets a cheerful
+"Good practice!" screen with her stars and how many she needs. The fun games (tic-tac-toe, memory, pop) are not scored.
+Grown-ups → Progress shows each game's last first-try score. `node tests/guess-e2e.mjs` checks it in a browser.
+
 ## Difficulty
 Three modes chosen on the home screen: First Steps, Growing Strong (default), Super Star.
 Each game keeps a separate level for each mode, and goes up a level after 3 first-try right answers in a row,

@@ -655,3 +655,13 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 .crayons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px auto 10px; max-width: 640px; }
 .crayon { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #2b2d42; background: var(--c); box-shadow: 0 3px 0 rgba(0,0,0,.18); }
 .crayon.on { transform: scale(1.18); box-shadow: 0 0 0 4px #ffd93d, 0 3px 0 rgba(0,0,0,.18); }
+
+/* ---------- First-try scoring (guessing guard) ---------- */
+.dot.practice { background: #fff; border-color: #b9c4d6; border-style: dashed; }
+.choice.hint { box-shadow: 0 0 0 5px #ffd93d, 0 6px 0 rgba(0,0,0,.15); }
+.choices.cooldown .choice:not(:disabled) { opacity: .45; filter: grayscale(.6); transition: opacity .2s; }
+.score-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 2rem; margin: 6px 0; }
+.score-stars span { color: #b9c4d6; }
+.score-stars span.on { animation: pop-in .4s cubic-bezier(.2,1.4,.4,1) backwards; }
+.finish.practice .earned { font-size: 1.35rem; }
+.practice-tip { font-size: 1.15rem; font-weight: 700; margin: 0 0 18px; }

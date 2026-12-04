@@ -39,6 +39,12 @@ import { renderFinish } from './finish.js';
 // Happy, encouraging lines. (All of these have recorded clips; run tools/ again after changing them.)
 export const PRAISE = ['Great job!', 'You got it!', 'Awesome!', 'Way to go!', 'Super!', 'Yes!', 'Wow, nice work!', 'You are so smart!', 'Fantastic!', "That's right!"];
 export const RETRY = ['Oops, try again!', 'Not quite. You can do it!', 'Hmm, try another one!', 'Almost! Try again!'];
+// Guessing guard. Only a first-try answer earns a star; tapping around until something works does not.
+export const SLOW_LINE = 'Slow down. Listen, then pick!';
+export const TEACH_LINE = 'Here it is! Tap the glowing one.';
+const QUICK_MS = 1500;      // a wrong pick this soon after the last pick is a guess
+const TOO_SOON_MS = 800;    // ...and so is a wrong pick before the question has had a moment
+const COOLDOWN_MS = 1200;   // after "slow down", the answers wait this long (after the voice) before they work again
 export { finishLine } from './finish.js';
 let startedOnce = false; // phones need one real tap on the page before they'll speak
 const any = (a) => a[Math.floor(Math.random() * a.length)];
@@ -51,6 +57,10 @@ export function runChoiceGame(root, game, { onHome, onBack, onRestart, onSticker
   let index = 0;
   let streak = 0;
   let wrong = 0; // wrong answers in this whole game (none = a perfect game)
+  let earned = 0; // rounds right on the first try: the score that decides the reward
+  let rough = 0;  // rounds in a row that needed more than one try (two in a row: the level steps down)
+  let lastPick = 0;
+  let shownAt = 0;
   let alive = true;
   let current = null;
   const history = [];
@@ -102,6 +112,7 @@ export function runChoiceGame(root, game, { onHome, onBack, onRestart, onSticker
       choicesEl.innerHTML = '';
       choicesEl.classList.remove('locked');
       choicesEl.dataset.count = list.length;
+      shownAt = Date.now();
       for (const choice of list) {
         const btn = el('button', { class: `choice ${choice.className || ''}`, 'data-correct': choice.correct ? '1' : null }, choice.label);
         btn.addEventListener('click', () => onPick(btn, choice));
@@ -136,12 +147,20 @@ export function runChoiceGame(root, game, { onHome, onBack, onRestart, onSticker
             el('div', { class: 'reveal-caption' }, round.reveal.caption));
         }
         pipSays('cheer');
-        stars.children[index].classList.add('on');
+        // A gold star only for a first try; a round that took more tries gets a hollow "practice" dot.
+        stars.children[index].classList.add(misses === 0 ? 'on' : 'practice');
         index++;
+        if (misses === 0) earned++;
         streak = misses === 0 ? streak + 1 : 0;
+        rough = misses === 0 ? 0 : rough + 1;
         if (streak >= 3 && level < maxLevel) {
           level++;
           streak = 0;
+          store.setLevel(game.id, difficulty, level);
+        } else if (rough >= 2 && level > 1) {
+          // Two hard rounds in a row: step down a level so she can answer by knowing, not guessing.
+          level--;
+          rough = 0;
           store.setLevel(game.id, difficulty, level);
         }
 
@@ -158,24 +177,45 @@ export function runChoiceGame(root, game, { onHome, onBack, onRestart, onSticker
         }, last ? 'Finish 🏆' : 'Next ➜'));
         speak(round.praise || any(PRAISE));
       } else {
+        const now = Date.now();
+        const quick = now - lastPick < QUICK_MS || now - shownAt < TOO_SOON_MS;
+        lastPick = now;
         misses++;
         wrong++;
         streak = 0;
         btn.disabled = true;
         btn.classList.add('wrong');
         sfx.oops();
-        pipSays('oops');
-        if (misses >= 2) choicesEl.querySelector('[data-correct]')?.classList.add('hint');
         round.onMiss?.(visual, misses);
+        if (misses >= 2) { pipSays('think'); teach(); return; }
+        if (quick) { pipSays('think'); await slowDown(); return; }
+        pipSays('oops');
         await speak(any(RETRY));
         // Only if she's still on this same question and hasn't answered it yet.
         if (alive && current === round && !choicesEl.classList.contains('locked')) speak(round.retrySay || round.say);
       }
     }
+    // Two misses: no more guessing. Pip shows the answer (the others stop working), she taps it to see it,
+    // and the round gives a practice dot, not a star.
+    function teach() {
+      for (const b of choicesEl.querySelectorAll('.choice:not([data-correct])')) b.disabled = true;
+      choicesEl.querySelector('[data-correct]')?.classList.add('hint');
+      speak(TEACH_LINE);
+    }
+    // Fast wrong taps: the answers pause while Pip asks her to listen, then the question is asked again.
+    async function slowDown() {
+      choicesEl.classList.add('locked', 'cooldown');
+      await speak(SLOW_LINE);
+      await new Promise((r) => setTimeout(r, COOLDOWN_MS));
+      if (!alive || current !== round) return;
+      choicesEl.classList.remove('locked', 'cooldown');
+      lastPick = 0;
+      speak(round.retrySay || round.say);
+    }
   }
 
   function finish() {
-    renderFinish(root, game, { onHome, onBack, onRestart: onRestart || (() => runChoiceGame(root, game, { onHome })), onStickers }, { alive: () => alive, perfect: wrong === 0 });
+    renderFinish(root, game, { onHome, onBack, onRestart: onRestart || (() => runChoiceGame(root, game, { onHome })), onStickers }, { alive: () => alive, perfect: wrong === 0, score: earned, total });
   }
 
   if (startedOnce || !store.get().sound) {

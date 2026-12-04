@@ -12,16 +12,25 @@ import { setLine, openGiftBox } from '../world/gift.js';
 /** What the voice says on the finish screen (no name: the clips are the same for everyone). */
 export const finishLine = (sticker) => (sticker ? `Great job! You got ${withArticle(sticker[1])} sticker!` : 'Great job! You earned a star!');
 
+/** Learning games need this share of first-try answers to earn the sticker and My World rewards. */
+export const PASS = 0.6;
+export const needToPass = (total) => Math.ceil(total * PASS);
+export const PRACTICE_LINE = 'Good practice! Play again to win a sticker!';
+
 /** What the voice says for a rare or legendary sticker. */
 export const rareLine = (r) => `Wow! A ${r.rarity} sticker! You got ${withArticle(r.name)} sticker!`;
 
 /** game: { id }.  nav: { onHome, onBack, onRestart, onStickers }.  alive(): false once she has left the screen.
     title / say: optional replacements for the headline and the spoken line(s) before the sticker line.
-    perfect: she got everything right (no wrong answers), which can unlock rare stickers. */
-export async function renderFinish(root, game, nav, { alive = () => true, title, say, perfect = false } = {}) {
+    perfect: she got everything right (no wrong answers), which can unlock rare stickers.
+    score / total: rounds right on the first try, out of how many (learning games). Below needToPass(total) the
+    game ends with "Good practice!" and no rewards, so guessing until something works never earns a sticker. */
+export async function renderFinish(root, game, nav, { alive = () => true, title, say, perfect = false, score = null, total = 0 } = {}) {
   const { onHome, onBack, onRestart, onStickers } = nav;
   const s = store.get();
-  store.setGame(game.id, { plays: (store.game(game.id).plays || 0) + 1 });
+  const scored = score != null && total > 0;
+  store.setGame(game.id, { plays: (store.game(game.id).plays || 0) + 1, ...(scored ? { last: score, of: total } : {}) });
+  if (scored && score < needToPass(total)) { practice(root, nav, { score, total, character: s.character }); return; }
   // Sticker first: on the very first finish it also turns stars from before the
   // sticker book into stickers, and this game's star must not be counted twice.
   const before = owned();
@@ -61,6 +70,7 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
         el('div', { class: 'sticker-label' }, 'New sticker!'))
       : el('div', { class: 'trophy' }, '🏆'));
     stage.append(
+      ...(scored ? [scoreStars(score, total)] : []), // append() would print a null as the word "null"
       el('h2', {}, cheer),
       el('p', { class: 'earned' }, '+1 ⭐  ', el('span', {}, `You have ${totalStars} ${totalStars === 1 ? 'star' : 'stars'}!`)));
     lines.push(...(say ? [].concat(say) : []), finishLine(sticker), ...rare.map(rareLine));
@@ -109,6 +119,29 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
   } else {
     reveal();
   }
+}
+
+/** Her first-try score as a row of stars. */
+const scoreStars = (score, total) => el('div', { class: 'score-stars', 'aria-label': `${score} of ${total} right on the first try` },
+  Array.from({ length: total }, (_, i) => el('span', { class: i < score ? 'on' : '' }, i < score ? '⭐' : '☆')));
+
+/** Not enough first-try answers: a happy "good practice" screen, no sticker, and a nudge to try again. */
+function practice(root, { onHome, onBack, onRestart }, { score, total, character }) {
+  const need = needToPass(total);
+  root.innerHTML = '';
+  root.append(el('div', { class: 'finish practice' }, guide('happy', 120, 'finish-pip', character),
+    el('div', { class: 'finish-stage' },
+      scoreStars(score, total),
+      el('h2', {}, 'Good practice! 💪'),
+      el('p', { class: 'earned' }, `${score} of ${total} right on the first try. Get ${need} to win a sticker!`),
+      el('p', { class: 'practice-tip' }, '👂 Listen to the whole question, then pick.'),
+      el('div', { class: 'finish-actions' },
+        el('button', { class: 'big-btn again', onclick: onRestart }, '🔁 Try again'),
+        onBack && el('button', { class: 'big-btn home', onclick: onBack }, '🎮 More games'),
+        el('button', { class: 'big-btn home', onclick: onHome }, '🏠 Home')))));
+  window.scrollTo(0, 0);
+  sfx.yes();
+  speak(PRACTICE_LINE);
 }
 
 /** The new sticker flies up to the My World button, which gives a happy bounce. */
