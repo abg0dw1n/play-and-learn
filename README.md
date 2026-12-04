@@ -119,6 +119,25 @@ progress need **60% right on the first try** (`PASS` in `js/core/finish.js`: 5 o
 "Good practice!" screen with her stars and how many she needs. The fun games (tic-tac-toe, memory, pop) are not scored.
 Grown-ups → Progress shows each game's last first-try score. `node tests/guess-e2e.mjs` checks it in a browser.
 
+## Sync across devices
+Her progress (stickers, stars, levels, My World, pets, secrets, name, Pip) stays the same on every device she uses.
+A grown-up links each device once: Grown-ups → **🔄 Sync across devices** → the My Worksheets passcode. The device gets a
+**sync-only token** (`s1`): it can read and save her progress and nothing else, so her tablet is never signed in to
+My Worksheets. Tokens last 30 days and renew themselves while the device keeps syncing.
+
+- `js/core/sync.js` syncs when the app opens, ~4 s after she earns something, when the app is hidden or shown, and when
+  the internet comes back. Offline she just keeps playing; the next sync catches up.
+- `js/core/merge.js` merges three ways (last synced copy, this device, the server): finds are combined, counts add up
+  (stars earned on two devices both count), settings and layout go with whichever device changed them, and "Reset
+  progress" wins everywhere. Sound, the play-lock PIN and the device voice never leave the device.
+- Server: `progressGet` / `progressPut` in the worksheets function; one row in `public.progress` saved through
+  `put_progress`, which only saves if nobody saved since the device last looked (otherwise the device merges and
+  retries), so two devices can't overwrite each other (`supabase/migrations/20261204190000_progress_sync.sql`).
+- Tests: `node tests/merge.test.mjs`, `node tests/worksheets-core.test.mjs`, and `tests/sync-e2e.mjs` (two browser
+  profiles against the real server code).
+- The free Supabase project pauses after about a week with no requests; daily syncing keeps it awake. If it ever pauses,
+  restore it in the Supabase dashboard; nothing is lost, and every device catches up on its next sync.
+
 ## Difficulty
 Three modes chosen on the home screen: First Steps, Growing Strong (default), Super Star.
 Each game keeps a separate level for each mode, and goes up a level after 3 first-try right answers in a row,

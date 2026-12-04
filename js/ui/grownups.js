@@ -11,6 +11,7 @@ import { CHARACTERS, guide, setPose } from '../core/guide.js';
 import { readStats } from '../core/rare.js';
 import { setGoal, clearGoal, goalProgress } from '../world/progress.js';
 import { hasPin, startLock, changePin } from '../core/lock.js';
+import { sync } from '../core/sync.js';
 
 /** Press-and-hold so little fingers don't wander in. */
 export function grownUpsButton(open) {
@@ -130,6 +131,60 @@ export function openGrownUps({ go, done }) {
   };
   const levelsList = el('ul', {}, levelItems());
 
+  // ---- Sync across devices ----
+  const syncBox = el('div', { class: 'sync-box' });
+  const ago = (t) => {
+    const m = Math.round((Date.now() - t) / 60000);
+    return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+  };
+  const WHY = {
+    offline: "No internet right now. It will sync when it's back.",
+    error: "Couldn't reach the server. It will try again later.",
+    signin: 'Please enter the passcode again to keep syncing.',
+    busy: 'Another device is saving. Try again in a moment.',
+    unlinked: 'This device is not linked.',
+  };
+  const syncBtn = (label, fn) => { const b = el('button', { type: 'button', class: 'sc-link' }, label); b.addEventListener('click', fn); return b; };
+  const drawSync = (msg = '') => {
+    const note = msg && el('p', { class: 'sync-msg', role: 'status' }, msg);
+    if (sync.linked()) {
+      const last = sync.lastSync();
+      syncBox.replaceChildren(
+        el('p', { class: 'lock-note' }, `✅ This device is linked.${last ? ` Last synced ${ago(last)}.` : ''} Her stickers, pets, levels and My World stay the same on every linked device.`),
+        syncBtn('🔄 Sync now', async () => {
+          drawSync('Syncing…');
+          const r = await sync.now();
+          if (r.ok) levelsList.replaceChildren(...levelItems());
+          drawSync(r.ok ? (r.changed ? '✨ Synced. New progress arrived from another device!' : 'Synced. Everything is up to date.') : WHY[r.why] || WHY.error);
+        }),
+        syncBtn('Unlink this device', () => {
+          if (confirm('Stop syncing on this device? Her progress here stays.')) { sync.unlink(); drawSync('Unlinked. This device keeps its progress but no longer syncs.'); }
+        }),
+        note);
+      return;
+    }
+    const pass = el('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'My Worksheets passcode' });
+    const link = async () => {
+      if (!pass.value) { drawSync('Enter the passcode first.'); return; }
+      drawSync('Linking…');
+      try {
+        const r = await sync.link(pass.value);
+        if (r.ok) levelsList.replaceChildren(...levelItems());
+        drawSync(r.ok ? (r.changed ? '✨ Linked! Her progress from your other devices is here.' : '✅ Linked! Her progress will sync from now on.') : WHY[r.why] || WHY.error);
+      } catch (e) { drawSync(e.message); }
+    };
+    // Enter links the device (instead of submitting the whole Grown-ups form).
+    pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link(); } });
+    syncBox.replaceChildren(
+      el('p', { class: 'lock-note' }, sync.needsSignIn()
+        ? 'This device has not synced for a while. Enter the passcode to link it again.'
+        : 'Keep her stickers, pets, levels and My World the same on every device she uses. Enter your My Worksheets passcode once on each device.'),
+      el('label', {}, 'Passcode', pass),
+      syncBtn('🔗 Link this device', link),
+      note);
+  };
+  drawSync();
+
   const dialog = el('dialog', { class: 'settings grownups-dialog', style: { '--accent': '#4d96ff' } },
     el('form', { method: 'dialog' },
       el('h2', {}, 'Grown-ups'),
@@ -138,6 +193,7 @@ export function openGrownUps({ go, done }) {
       el('h3', {}, 'Look'), grid,
       el('h3', {}, 'Pip the…'), charGrid,
       el('h3', {}, "Pip's voice"), voiceRow,
+      el('h3', {}, '🔄 Sync across devices'), syncBox,
       el('h3', {}, 'Play lock'),
       el('p', { class: 'lock-note' }, 'Keeps her in the games: no Grown-ups corner, printing or worksheets, and the back button stays in the app. A PIN (press and hold the little 🔒) unlocks it.'),
       el('button', { type: 'button', class: 'sc-link', onclick: () => dialog.close('lock') }, hasPin() ? '🔒 Lock the app for play' : '🔒 Set a PIN and lock the app'),
@@ -154,7 +210,8 @@ export function openGrownUps({ go, done }) {
       el('h3', {}, 'Progress on this device'), levelsList,
       el('div', { class: 'settings-actions' },
         el('button', { type: 'button', class: 'link-danger', onclick: () => {
-          if (confirm('Reset stars, stickers and levels on this device?')) { store.reset(); dialog.close(); }
+          const q = sync.linked() ? 'Reset her stars, stickers, pets and levels? Sync is on, so this resets every linked device.' : 'Reset stars, stickers and levels on this device?';
+          if (confirm(q)) { store.reset(); if (sync.linked()) sync.now(); dialog.close(); }
         } }, 'Reset progress'),
         el('button', { value: 'save', class: 'big-btn' }, 'Done'))));
 

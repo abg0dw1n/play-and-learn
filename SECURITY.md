@@ -35,3 +35,13 @@ The live site is plain static files: **no dependencies, no build step, nothing f
 - **Not yet verified:** row-level security on the worksheet tables and the bucket's file-type and size limits. The live project was
   unreachable during this audit, so the claims above still need checking against the database. The `worksheets` edge function must be
   redeployed to pick up the body-size change.
+
+**2026-12-04 progress sync.**
+- Verified on the live project (closes the open item from 2026-11-29): row-level security is on for every table with no
+  policies and no grants to `anon`/`authenticated`; the `worksheets` bucket is private, 16 MB, JPEG/PNG/WebP/PDF only;
+  `take_attempt` and the new `put_progress` can't be run with the public key. Advisor: only the expected
+  "RLS enabled, no policy" notes (deny-all by design; only the edge function's service role reads these tables).
+- New sync-only tokens (`s1`): issued by `login` with `scope: 'sync'`, accepted only by `progressGet`/`progressPut`
+  (403 everywhere else). Same HMAC secret, so changing the passcode unlinks every device. They renew past half their life.
+- Progress from the server is passed through the same repair checks as a saved file before the app uses it.
+- Edge function v5 deployed (sync + the body-size limit from 2026-11-29).

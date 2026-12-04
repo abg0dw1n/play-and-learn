@@ -15,10 +15,16 @@ export const DIFFICULTY_NAMES = ['First Steps', 'Growing Strong', 'Super Star'];
 function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* damaged or blocked */ }
+  return repair(saved);
+}
+
+// The same checks for progress that arrives from another device (sync.js), so it can never break the app either.
+function repair(saved) {
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
   const s = { ...defaults(), ...saved };
   if (!s.games || typeof s.games !== 'object' || Array.isArray(s.games)) s.games = {};
   if (!Number.isFinite(s.stars) || s.stars < 0) s.stars = 0;
+  if (!Number.isFinite(s.resetAt) || s.resetAt < 0) delete s.resetAt; // when "Reset progress" was last used (sync)
   if (typeof s.name !== 'string') s.name = '';
   if (s.ttsVoice !== 'heart' && s.ttsVoice !== 'bella') s.ttsVoice = 'heart';
   if (!CHARACTER_IDS.includes(s.character)) s.character = 'bunny';
@@ -75,12 +81,23 @@ function load() {
 
 let state = load();
 
-function save() {
+const listeners = new Set();
+function save(notify = true) {
   try { const saved = { ...state }; delete saved.sound; localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private mode etc. */ }
+  if (notify) for (const fn of listeners) { try { fn(); } catch { /* a listener must not break saving */ } }
 }
 
 export const store = {
   get: () => state,
+  /** Called after every change (sync.js uses it to send her progress soon after she earns something). */
+  onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  /** Replace the synced part of her progress (from sync.js); this device's own settings (sound, PIN...) stay. */
+  replace(data, keepHere) {
+    const here = Object.fromEntries(keepHere.filter((k) => k in state).map((k) => [k, state[k]]));
+    state = repair({ ...data, ...here });
+    state.sound = here.sound ?? false;
+    save(false);
+  },
   set(patch) { state = { ...state, ...patch }; save(); },
   game(id) { return state.games[id] || { plays: 0 }; },
   setGame(id, patch) {
@@ -91,7 +108,8 @@ export const store = {
   // Clears stars, stickers and levels; keeps name, look, sound, difficulty, voice, character, play lock/PIN and Sound Check picks.
   reset() {
     const { name, sound, difficulty, voiceName, soundSpellings, theme, ttsVoice, character, locked, pinSalt, pinHash } = state;
-    state = { ...defaults(), name, sound, difficulty, voiceName, soundSpellings, theme, ttsVoice, character, locked, pinSalt, pinHash };
+    // resetAt: with sync, the newest reset wins on every device (see merge.js).
+    state = { ...defaults(), name, sound, difficulty, voiceName, soundSpellings, theme, ttsVoice, character, locked, pinSalt, pinHash, resetAt: Date.now() };
     save();
   },
 

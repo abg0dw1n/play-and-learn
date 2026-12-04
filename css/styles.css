@@ -665,3 +665,7 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 .score-stars span.on { animation: pop-in .4s cubic-bezier(.2,1.4,.4,1) backwards; }
 .finish.practice .earned { font-size: 1.35rem; }
 .practice-tip { font-size: 1.15rem; font-weight: 700; margin: 0 0 18px; }
+
+/* Grown-ups: sync */
+.sync-box label { display: block; margin: 4px 0; }
+.sync-msg { font-weight: 700; margin: 6px 0; }

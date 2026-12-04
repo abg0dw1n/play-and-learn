@@ -15,6 +15,13 @@ const db = {
     if (n >= max) { rows.settings.set('lock_until', String(now + lockMs)); rows.settings.set('fail_count', '0'); } else rows.settings.set('fail_count', String(n));
     return true;
   },
+  async getProgress() { return rows.progress ?? null; },
+  async putProgress(data, ifVersion) { // same rules as the SQL function public.put_progress
+    const cur = rows.progress?.version ?? 0;
+    if (cur !== ifVersion) return null;
+    rows.progress = { data, version: cur + 1 };
+    return cur + 1;
+  },
   async listWorksheets() { return [...rows.worksheets.values()].reverse(); },
   async getWorksheet(id) { return rows.worksheets.get(id) ?? null; },
   async createWorksheet({ title }) { const w = { id: uuid(), title, notes: '', created_at: 'x', updated_at: 'x' }; rows.worksheets.set(w.id, w); return w; },
@@ -151,6 +158,39 @@ clock += 60 * 60 * 1000;
 }
 r = await call({ action: 'setup', passcode: 'short7!' });
 ok(r.status === 409 || r.status === 400, 'passcodes under 8 characters are not accepted for new setup');
+
+{
+  // Progress sync.
+  clock += 20 * 60 * 1000; // past the lock-out from the parallel-guess test
+  const parent = (await call({ action: 'login', passcode: 'brand-new-pass' })).json.token;
+  const linked = await call({ action: 'login', passcode: 'brand-new-pass', scope: 'sync' });
+  ok(linked.status === 200 && linked.json.token.startsWith('s1.'), 'linking a device for sync gives a sync-only token');
+  const dev = linked.json.token;
+  ok((await call({ action: 'progressGet' })).status === 401, 'progress needs a sign-in');
+  let p = await call({ action: 'progressGet' }, dev);
+  ok(p.status === 200 && p.json.data === null && p.json.version === 0, 'nothing saved yet: version 0');
+  ok((await call({ action: 'list' }, dev)).status === 403 && (await call({ action: 'create', title: 'x' }, dev)).status === 403, 'a sync-only device cannot see or change worksheets');
+  ok((await call({ action: 'changePasscode', current: 'brand-new-pass', next: 'hacked-pass' }, dev)).status === 403, '...or change the passcode');
+  ok((await call({ action: 'progressGet' }, 's1.9999999999.' + '0'.repeat(64))).status === 401, 'a forged sync token is refused');
+  p = await call({ action: 'progressPut', data: { stars: 3 }, ifVersion: 0 }, dev);
+  ok(p.status === 200 && p.json.version === 1, 'first save: version 1');
+  p = await call({ action: 'progressPut', data: { stars: 9 }, ifVersion: 0 }, parent);
+  ok(p.status === 409, 'a save based on an old version is refused (another device saved first)');
+  p = await call({ action: 'progressGet' }, parent);
+  ok(p.json.version === 1 && p.json.data.stars === 3, 'the first save is what is stored');
+  p = await call({ action: 'progressPut', data: { stars: 5 }, ifVersion: 1 }, parent);
+  ok(p.status === 200 && p.json.version === 2, 'a save based on the latest version lands');
+  for (const bad of [{ data: [1], ifVersion: 2 }, { data: 'x', ifVersion: 2 }, { data: { a: 1 }, ifVersion: -1 }, { data: { a: 1 }, ifVersion: '2' }, { ifVersion: 2 }]) {
+    ok((await call({ action: 'progressPut', ...bad }, dev)).status === 400, `bad save refused: ${JSON.stringify(bad)}`);
+  }
+  ok(!(await call({ action: 'progressGet' }, dev)).json.token, 'a fresh token is not renewed');
+  clock += 16 * 86400 * 1000;
+  p = await call({ action: 'progressGet' }, dev);
+  ok(p.json.token?.startsWith('s1.') && p.json.token !== dev, 'past half its life, a sync token is renewed (same kind)');
+  clock += 15 * 86400 * 1000;
+  ok((await call({ action: 'progressGet' }, dev)).status === 401, 'the old token still expires on time');
+  ok((await call({ action: 'progressGet' }, p.json.token)).status === 200, 'the renewed one keeps the device linked');
+}
 
 {
   // An oversized body is refused before it is parsed, even with no sign-in.

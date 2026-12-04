@@ -10,6 +10,7 @@ import { applyTheme } from './core/themes.js';
 import { renderHome, renderWorld } from './ui/home.js';
 import { grownUpsButton, openGrownUps } from './ui/grownups.js';
 import { installLock, screenAllowed } from './core/lock.js';
+import { sync } from './core/sync.js';
 
 const app = document.getElementById('app');
 applyTheme();
@@ -69,6 +70,17 @@ function repaint() {
 
 window.addEventListener('hashchange', route);
 route();
+
+// Progress sync (Grown-ups → Sync). When progress from another device arrives, redraw the home screen or My World
+// so she sees it; never mid-game, and never under a celebration or an open dialog.
+sync.onSync(({ changed }) => {
+  if (!changed) return;
+  const page = location.hash.replace(/^#\/?/, '').split('/')[0];
+  if (!['', 'stickers'].includes(page)) return;
+  if (document.querySelector('dialog[open], .secret-overlay, .gift-overlay, .flyer')) return;
+  route();
+});
+sync.start();
 
 if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
   navigator.serviceWorker.register('/sw.js').catch(() => {});

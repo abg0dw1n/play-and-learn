@@ -66,19 +66,27 @@ export function createHandler({ db, storage, allowedOrigins = [], now = () => Da
   });
   const fail = (req, status, error) => reply(req, status, { error });
 
-  async function makeToken() {
+  // Two kinds of token: 'v1' (a grown-up signed in: everything) and 's1' (a device linked for progress sync: it can
+  // only read and save her progress, so her tablet is never signed in to My Worksheets).
+  async function makeToken(kind = 'v1') {
     const exp = Math.floor(now() / 1000) + TOKEN_DAYS * 86400;
     const secret = await db.getSetting('token_secret');
-    return `v1.${exp}.${await sign(secret, `v1.${exp}`)}`;
+    return `${kind}.${exp}.${await sign(secret, `${kind}.${exp}`)}`;
   }
 
-  async function tokenOk(token) {
+  /** The token's kind ('v1' or 's1') if it is genuine and not expired, otherwise null. */
+  async function tokenKind(token) {
     const parts = String(token || '').split('.');
-    if (parts.length !== 3 || parts[0] !== 'v1' || !/^\d+$/.test(parts[1]) || !/^[0-9a-f]{64}$/.test(parts[2])) return false;
-    if (Number(parts[1]) < Math.floor(now() / 1000)) return false;
+    if (parts.length !== 3 || !['v1', 's1'].includes(parts[0]) || !/^\d+$/.test(parts[1]) || !/^[0-9a-f]{64}$/.test(parts[2])) return null;
+    if (Number(parts[1]) < Math.floor(now() / 1000)) return null;
     const secret = await db.getSetting('token_secret');
-    if (!secret) return false;
-    return same(parts[2], await sign(secret, `v1.${parts[1]}`));
+    if (!secret) return null;
+    return same(parts[2], await sign(secret, `${parts[0]}.${parts[1]}`)) ? parts[0] : null;
+  }
+  /** A fresh token of the same kind once the old one is past half its life, so a device that keeps syncing stays linked. */
+  async function renewed(token, kind) {
+    const exp = Number(String(token).split('.')[1]);
+    return exp - Math.floor(now() / 1000) < (TOKEN_DAYS / 2) * 86400 ? { token: await makeToken(kind) } : {};
   }
 
   /** Check a passcode with the lock-out rule. Returns null when right, otherwise an error response.
@@ -149,11 +157,29 @@ export function createHandler({ db, storage, allowedOrigins = [], now = () => Da
     }
     if (action === 'login') {
       const bad = await checkPasscode(req, input.passcode);
-      return bad || reply(req, 200, { ok: true, token: await makeToken() });
+      return bad || reply(req, 200, { ok: true, token: await makeToken(input.scope === 'sync' ? 's1' : 'v1') });
     }
 
     // ---- everything below needs a valid sign-in
-    if (!(await tokenOk(req.headers.get('x-parent-token')))) return fail(req, 401, 'Please sign in again.');
+    const token = req.headers.get('x-parent-token');
+    const kind = await tokenKind(token);
+    if (!kind) return fail(req, 401, 'Please sign in again.');
+
+    // ---- Progress sync: one shared copy of her progress. The version number stops two devices overwriting each
+    //      other: a save only lands if nobody saved since this device last looked (409 otherwise: merge and retry). ----
+    if (action === 'progressGet') {
+      const row = await db.getProgress();
+      return reply(req, 200, { ok: true, data: row?.data ?? null, version: row?.version ?? 0, ...(await renewed(token, kind)) });
+    }
+    if (action === 'progressPut') {
+      const data = input.data;
+      const ifVersion = input.ifVersion;
+      if (!data || typeof data !== 'object' || Array.isArray(data) || !Number.isInteger(ifVersion) || ifVersion < 0) return fail(req, 400, 'Bad request.');
+      const version = await db.putProgress(data, ifVersion);
+      if (version == null) return fail(req, 409, 'Saved from another device first.');
+      return reply(req, 200, { ok: true, version, ...(await renewed(token, kind)) });
+    }
+    if (kind !== 'v1') return fail(req, 403, 'This device is only linked for progress sync.');
 
     if (action === 'changePasscode') {
       const bad = await checkPasscode(req, input.current);

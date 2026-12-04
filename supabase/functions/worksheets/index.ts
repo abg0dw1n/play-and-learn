@@ -23,6 +23,12 @@ const db = {
   async takeAttempt(nowMs: number, max: number, lockMs: number) {
     return ok(await supabase.rpc('take_attempt', { p_now: nowMs, p_max: max, p_lock_ms: lockMs })) as boolean;
   },
+  async getProgress() {
+    return ok(await supabase.from('progress').select('data,version').eq('id', 1).maybeSingle()) as { data: unknown; version: number } | null;
+  },
+  async putProgress(data: unknown, ifVersion: number) {
+    return ok(await supabase.rpc('put_progress', { p_data: data, p_if: ifVersion })) as number | null;
+  },
   async listWorksheets() {
     return ok(await supabase.from('worksheets').select('id,title,notes,created_at,updated_at').order('created_at', { ascending: false }));
   },
