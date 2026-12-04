@@ -4,7 +4,8 @@ const KEY = 'playlearn:v1';
 // Sound is never remembered: every time the page loads it starts silent, and a grown-up or child turns it on with the bell.
 const defaults = () => ({ name: '', sound: false, stars: 0, games: {}, ttsVoice: 'heart', character: 'bunny',
   shinies: [], decor: [], gifts: 0, giftTick: 0, world: { scene: 'meadow', items: {} },
-  secrets: [], hatched: [], eggN: 0, giftsOpened: 0, visited: [], hat: null });
+  secrets: [], hatched: [], eggN: 0, giftsOpened: 0, visited: [], hat: null,
+  treats: 0, pets: {} });
 const CHARACTER_IDS = ['bunny', 'fox', 'panda', 'dino', 'owl', 'kitty', 'puppy', 'unicorn', 'penguin', 'bear', 'koala'];
 
 // Difficulty modes: 0 = First Steps, 1 = Growing Strong (default), 2 = Super Star
@@ -37,6 +38,16 @@ function load() {
   s.gifts = count(s.gifts, 99);
   s.hatched = emojiList(s.hatched, 50);
   s.eggN = count(s.eggN, 10);
+  s.treats = count(s.treats, 30);
+  // pets: { emoji: { hearts, played (ms), gifted (YYYY-MM-DD) } } for creatures that hatched.
+  const pets = {};
+  if (s.pets && typeof s.pets === 'object' && !Array.isArray(s.pets)) {
+    for (const [k, v] of Object.entries(s.pets).slice(0, 50)) {
+      if (!v || typeof v !== 'object' || k.length > 12 || !s.hatched.includes(k)) continue;
+      pets[k] = { hearts: count(v.hearts, 99), played: Number.isFinite(v.played) && v.played > 0 ? v.played : 0, gifted: typeof v.gifted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.gifted) ? v.gifted : '' };
+    }
+  }
+  s.pets = pets;
   s.giftsOpened = count(s.giftsOpened, 9999);
   const idList = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && /^[a-z]{1,20}$/.test(x)))].slice(0, 50) : []);
   s.secrets = idList(s.secrets);

@@ -32,10 +32,10 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
   if (!alive()) return; // she left while this was being worked out
   // Everything below is extra: if any of it fails, the sticker she earned still counts.
   let shiny = false;
-  let extra = { gifts: 0, giftFrom: [], set: null, scenes: [], goalReached: false, daily: null, eggReady: false };
+  let extra = { gifts: 0, giftFrom: [], set: null, scenes: [], goalReached: false, daily: null, eggReady: false, treats: 0 };
   try {
     if (sticker && rollShiny({ perfect, difficulty: store.getDifficulty() })) { makeShiny(sticker[0]); shiny = true; }
-    extra = afterFinish({ game, before, after: owned() });
+    extra = afterFinish({ game, before, after: owned(), perfect });
   } catch { /* rewards are a bonus */ }
   const cheer = title || (s.name ? `Great job, ${s.name}!` : 'Great job!');
   const stage = el('div', { class: 'finish-stage' });
@@ -79,6 +79,7 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
       lines.push('Play two different games today for a surprise!');
     }
     if (extra.eggReady) { stage.append(banner('🥚', 'Your magic egg is ready to hatch! Go to My World!')); lines.push('Your magic egg is ready to hatch!'); }
+    if (extra.treats && (store.get().hatched || []).length) stage.append(banner('🍎', `${extra.treats} ${extra.treats === 1 ? 'treat' : 'treats'} for your pets!`));
     if (extra.goalReached) { stage.append(banner(store.get().goal?.icon || '🎁', 'You reached your goal! Show a grown-up!')); lines.push('You reached your goal! Show a grown-up!'); }
     stage.append(el('div', { class: 'finish-actions' },
       el('button', { class: 'big-btn again', onclick: onRestart }, '🔁 Play again'),

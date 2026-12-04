@@ -20,7 +20,7 @@ export const defaultSpot = (emoji) => (SKY.has(emoji)
   : { x: 6 + hash(emoji, 3) * 88, y: 54 + hash(emoji, 4) * 38 });
 export const baseSize = (emoji, y) => (SKY.has(emoji) ? 9 : 7.5 + ((y - 52) / 40) * 6);
 
-/** items: [{ emoji, name, shiny, rarity }]. layout(): the saved { emoji: { x, y, s, f, away } }, read fresh each time
+/** items: [{ emoji, name, shiny, rarity, scale? }]. layout(): the saved { emoji: { x, y, s, f, away } }, read fresh each time
     so a friend stays where she dropped it. Tap = react, drag = move.
     Returns { node, select(emoji|null), refresh(emoji), stop() }. */
 export function buildScene({ items, layout, sceneId, newest = null, onTap, onMove, onSelect, onPip, onScene, character, now = new Date() }) {
@@ -32,7 +32,7 @@ export function buildScene({ items, layout, sceneId, newest = null, onTap, onMov
   const place = (it, node) => {
     const saved = layout()[it.emoji] || {};
     const d = defaultSpot(it.emoji);
-    const x = saved.x ?? d.x, y = saved.y ?? d.y, s = saved.s ?? 1;
+    const x = saved.x ?? d.x, y = saved.y ?? d.y, s = (saved.s ?? 1) * (it.scale ?? 1); // it.scale: a pet's size for its age
     node.style.left = `${x}%`; node.style.top = `${y}%`;
     node.style.fontSize = `${baseSize(it.emoji, y) * s}cqw`;
     node.style.zIndex = String(Math.round(y));

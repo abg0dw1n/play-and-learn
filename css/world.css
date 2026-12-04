@@ -223,10 +223,6 @@
 
 /* the magic egg */
 .egg-panel { text-align: center; }
-.egg { font-size: 6rem; line-height: 1; border: 0; background: none; cursor: pointer; position: relative; display: inline-block; filter: drop-shadow(0 6px 0 rgba(0,0,0,.12)); }
-.egg.golden { filter: drop-shadow(0 0 10px #ffd54a) drop-shadow(0 0 20px rgba(255,190,40,.9)) sepia(1) saturate(4) hue-rotate(-10deg); }
-.egg.ready { animation: egg-wobble 1.2s ease-in-out infinite; }
-.egg.cracking { animation: shake .4s ease-in-out 2; }
 @keyframes egg-wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-12deg); } 80% { transform: rotate(12deg); } 90% { transform: rotate(-6deg); } }
 .egg-dots { display: flex; gap: 8px; justify-content: center; margin: 6px 0; font-size: 1.5rem; }
 .egg-dots span { opacity: .25; } .egg-dots span.on { opacity: 1; }
@@ -241,7 +237,7 @@
 .secret-reward { display: inline-flex; align-items: center; gap: 10px; margin: 14px 0; padding: 10px 18px; border-radius: 22px; background: rgba(255,255,255,.16); font-size: 1.3rem; font-weight: 700; }
 .secret-reward .big { font-size: 2.6rem; }
 .secret-card .big-btn { margin-top: 10px; }
-@media (prefers-reduced-motion: reduce) { .egg, .fx, .scene-pip.dance svg { animation: none !important; } .scene-fx { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fx, .scene-pip.dance svg { animation: none !important; } .scene-fx { display: none; } }
 .world-hint { margin: 2px 0; font-weight: 700; color: var(--bg-ink, var(--ink)); text-align: center; }
 .finish-stage { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .finish-stage .banner { max-width: min(460px, 92vw); }
@@ -249,3 +245,92 @@
 .char-pick { width: 72px; height: 80px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.12); display: grid; place-items: center; cursor: pointer; padding: 4px; }
 .char-pick .guide { pointer-events: none; }
 .char-pick.on { background: #ffd93d; box-shadow: 0 0 0 4px #ffb400; }
+
+/* ===== My World, stage 1: tabs, the egg, hatching, pets that grow ===== */
+.world-pane { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+.world-tabs {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 40;
+  width: min(100%, 720px); display: flex; gap: 6px; padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+  background: rgba(255,255,255,.94); border-radius: 26px 26px 0 0; box-shadow: 0 -4px 18px rgba(0,0,0,.14);
+}
+.world-tab {
+  position: relative; flex: 1; min-height: 68px; border: 0; border-radius: 20px; background: transparent; color: var(--ink);
+  font: inherit; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.world-tab .tab-icon { font-size: 1.9rem; line-height: 1; }
+.world-tab .tab-label { font-size: .82rem; }
+.world-tab.on { background: #ffd93d; box-shadow: 0 4px 0 rgba(0,0,0,.14); }
+.tab-dot { position: absolute; top: 6px; right: calc(50% - 30px); width: 16px; height: 16px; border-radius: 50%; background: #ff4d6d; border: 3px solid #fff; animation: pulse 1.6s ease-in-out infinite; }
+
+/* Book */
+.seg { display: flex; gap: 6px; padding: 5px; margin: 8px 0; border-radius: 22px; background: rgba(255,255,255,.6); }
+.seg-btn { flex: 1; min-height: 54px; border: 0; border-radius: 17px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+.seg-btn.on { background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.14); }
+.wonder-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.wonder-chip { padding: 4px 10px; border-radius: 99px; background: #fff; font-size: .85rem; font-weight: 700; }
+.wonder-chip.full { background: #ffe58a; }
+
+/* Today */
+.gift-panel { text-align: center; }
+.gift-card { font-size: 1.6rem; display: inline-flex; align-items: center; gap: 12px; }
+.gift-card.has { animation: pulse 1.6s ease-in-out infinite; }
+.gift-card:disabled { opacity: .5; }
+.trail-places { display: flex; gap: 12px; justify-content: center; margin-top: 8px; font-size: 1.8rem; }
+.trail-places span:not(.on) { opacity: .5; }
+
+/* Pets: treats, the egg, pet cards */
+.treat-bar { display: flex; align-items: center; gap: 14px; font-weight: 700; }
+.treat-num { font-size: 1.7rem; font-weight: 800; }
+.pet-note { justify-content: center; text-align: center; min-height: 1.5em; margin: 4px 0; color: var(--ink); }
+.egg-btn { border: 0; background: none; padding: 0; cursor: pointer; display: inline-block; width: min(44vw, 170px); filter: drop-shadow(0 6px 0 rgba(0,0,0,.12)); }
+.egg-btn.golden { filter: drop-shadow(0 0 10px #ffd54a) drop-shadow(0 0 22px rgba(255,190,40,.9)); }
+.egg-btn.ready { animation: egg-wobble 1.2s ease-in-out infinite; filter: drop-shadow(0 0 14px rgba(255,217,61,.95)) drop-shadow(0 6px 0 rgba(0,0,0,.1)); }
+.egg-art, .egg-art svg { display: block; width: 100%; height: auto; }
+.egg-svg .crack { fill: none; stroke: #8a5a2b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; stroke-dasharray: 90; stroke-dashoffset: 90; transition: stroke-dashoffset .45s ease-out, opacity .15s; }
+.egg-svg .crack.on { opacity: 1; stroke-dashoffset: 0; }
+.egg-svg.golden .crack { stroke: #7a4a00; }
+
+.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pet-card { background: #fff; border-radius: 22px; padding: 10px 8px 12px; text-align: center; box-shadow: 0 5px 0 rgba(0,0,0,.1); }
+.pet-card.legendary { background: linear-gradient(#fff9d6, #fff); box-shadow: 0 0 0 3px #ffd23f, 0 5px 0 rgba(0,0,0,.1); }
+.pet-face { width: 112px; height: 112px; margin: 0 auto; border: 0; border-radius: 50%; background: radial-gradient(circle, #e6f7dc, #fff 72%); display: grid; place-items: center; cursor: pointer; }
+.pet-emo { display: inline-block; line-height: 1; }
+.pet-s0 { font-size: 2.6rem; } .pet-s1 { font-size: 3.6rem; } .pet-s2 { font-size: 4.6rem; }
+.pet-name { margin-top: 4px; font-weight: 800; text-transform: capitalize; }
+.pet-stage { font-size: .9rem; font-weight: 700; opacity: .8; }
+.pet-card .bar { height: 14px; margin: 6px 6px 0; }
+.pet-hearts { margin: 4px 0; font-size: .85rem; font-weight: 700; }
+.pet-actions { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+.pet-act { min-width: 54px; min-height: 54px; padding: 4px 6px; border: 0; border-radius: 16px; background: #ffe9f0; box-shadow: 0 4px 0 rgba(0,0,0,.12); font: inherit; font-size: 1.5rem; line-height: 1.1; cursor: pointer; }
+.pet-act small { display: block; font-size: .7rem; font-weight: 700; }
+.pet-act.dim { opacity: .5; }
+.pet-act.has { background: #fff1b0; animation: pulse 1.6s ease-in-out infinite; }
+.pet-wait-title { margin-top: 16px; }
+.pet-silhouettes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.silhouette { width: 64px; height: 64px; border: 0; border-radius: 18px; background: rgba(255,255,255,.7); cursor: pointer; display: grid; place-items: center; }
+.silhouette.legendary { background: rgba(255,244,190,.9); box-shadow: 0 0 0 3px rgba(255,210,63,.95); }
+.sil-emo { font-size: 2rem; line-height: 1; filter: brightness(0) opacity(.32); }
+.float-heart { position: fixed; z-index: 960; font-size: 1.9rem; pointer-events: none; transform: translate(-50%, -50%); animation: float-up 1.2s ease-out forwards; }
+@keyframes float-up { from { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -260%) scale(1.3); } }
+
+/* The hatching ceremony: tap the egg five times */
+.hatch-stage { position: relative; width: min(66vw, 270px); aspect-ratio: 1 / 1.15; margin: 8px auto; display: grid; place-items: center; --glow: 0; }
+.hatch-glow { position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, rgba(255,236,140,.95), rgba(255,236,140,0) 62%); opacity: calc(.2 + var(--glow) * .8); transform: scale(calc(.6 + var(--glow) * .9)); transition: opacity .4s, transform .4s; }
+.hatch-egg { position: relative; z-index: 1; width: 74%; border: 0; background: none; padding: 0; cursor: pointer; filter: drop-shadow(0 8px 0 rgba(0,0,0,.18)); }
+.hatch-egg.hit { animation: egg-hit .45s ease-out; }
+@keyframes egg-hit { 0% { transform: none; } 25% { transform: rotate(calc(-4deg - var(--glow) * 10deg)) scale(1.07); } 55% { transform: rotate(calc(4deg + var(--glow) * 10deg)) scale(1.07); } 100% { transform: none; } }
+.hatch-dots { display: flex; gap: 8px; justify-content: center; font-size: 1.8rem; }
+.hatch-dots span { opacity: .25; transition: opacity .2s, transform .2s; }
+.hatch-dots span.on { opacity: 1; transform: scale(1.2); }
+.hatch-stage.burst .hatch-egg { animation: egg-burst .5s ease-in forwards; }
+@keyframes egg-burst { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+.hatch-flash { position: absolute; inset: -70%; z-index: 3; pointer-events: none; background: radial-gradient(circle, #fff, rgba(255,255,255,0) 60%); animation: hatch-flash .7s ease-out forwards; }
+@keyframes hatch-flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.shard { position: absolute; left: 50%; top: 50%; z-index: 2; width: 28px; height: 36px; margin: -18px 0 0 -14px; background: var(--c, #ffe2b0); clip-path: polygon(50% 0, 100% 100%, 0 100%); animation: shard-fly .9s ease-out forwards; }
+@keyframes shard-fly { from { transform: none; opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+.secret-icon.hatch-pet { font-size: 8rem; animation: hatch-pop 1s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes hatch-pop { from { transform: scale(0) translateY(40px); } 60% { transform: scale(calc(var(--to, 1) * 1.3)); } to { transform: scale(var(--to, 1)); } }
+.secret-icon.grow-up { animation: grow-up 1.4s ease-out both; }
+@keyframes grow-up { from { transform: scale(var(--from, .7)); } 55% { transform: scale(calc(var(--to, 1) * 1.25)); } to { transform: scale(var(--to, 1)); } }
+.hatch-tag { display: inline-block; margin: 6px 0 12px; padding: 8px 16px; border-radius: 16px; background: rgba(255,255,255,.2); color: #fff; font-weight: 700; font-size: 1.1rem; }
+@media (prefers-reduced-motion: reduce) { .egg-btn.ready, .hatch-egg.hit, .tab-dot, .shard, .float-heart { animation: none !important; } }

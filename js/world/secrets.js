@@ -117,7 +117,8 @@ export function hatchEgg(rng = Math.random) {
   if (!pool.length) pool = allCreatures().filter((c) => !e.hatched.includes(c.emoji));
   if (!pool.length) return null;
   const c = pool[Math.floor(rng() * pool.length) % pool.length];
-  store.set({ hatched: [...e.hatched, c.emoji], eggN: 0, newest: c.emoji });
+  // A newborn starts as a baby (hearts 0); see pets.js. Creatures hatched before pets existed have no entry and start young.
+  store.set({ hatched: [...e.hatched, c.emoji], eggN: 0, newest: c.emoji, pets: { ...get().pets, [c.emoji]: { hearts: 0, played: 0, gifted: '' } } });
   return { ...c, golden: e.golden };
 }
 

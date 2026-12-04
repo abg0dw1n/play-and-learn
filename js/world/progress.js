@@ -2,6 +2,7 @@
 // new places and a grown-up's reward goal. Everything here saves into the same device storage as the rest of the app.
 import { store } from '../core/store.js';
 import { warmEgg } from './secrets.js';
+import { addTreat } from './pets.js';
 import { SETS, setsDone, unlockedScenes, DECOR, completedBy } from './data.js';
 
 export const GIFT_EVERY = 3;   // finished games per gift box
@@ -33,9 +34,12 @@ export function dailyToday(now = new Date()) {
 
 /** Everything that changes because a game was finished. Returns what happened, so the finish screen can celebrate it.
  *  before / after: the stickers she had (everyday + rare) at the start and end of this finish. */
-export function afterFinish({ game, before, after, now = new Date() }) {
-  const out = { gifts: 0, giftFrom: [], set: null, scenes: [], goalReached: false, daily: null, eggReady: false };
+export function afterFinish({ game, before, after, now = new Date(), perfect = false }) {
+  const out = { gifts: 0, giftFrom: [], set: null, scenes: [], goalReached: false, daily: null, eggReady: false, treats: 0 };
   out.eggReady = warmEgg();
+  // Treats for her pets: one for every finished game, two for a perfect one (feed them in My World).
+  out.treats = perfect ? 2 : 1;
+  addTreat(out.treats);
 
   const doneBefore = new Set(setsDone(before).map((s) => s.id));
   out.set = setsDone(after).find((s) => !doneBefore.has(s.id)) || null;
