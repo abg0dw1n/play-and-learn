@@ -770,3 +770,6 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 .sticker.legendary.mystery { background: linear-gradient(#fff8e0, #fff8e0) padding-box, var(--frame) border-box; }
 .sticker.mystery > .art { width: 70%; height: 70%; filter: brightness(0) saturate(0); opacity: .2; }
 .sticker.mystery > .mystery-mark { position: absolute; right: 8%; bottom: 8%; font-size: 1.3rem; }
+
+.world-games .tile-emoji > .art { width: clamp(4.6rem, 20vw, 6rem); height: clamp(4.6rem, 20vw, 6rem); }
+.world-games .tile-emoji:has(> .art) { height: auto; margin-bottom: 2px; }

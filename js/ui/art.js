@@ -94,6 +94,48 @@ const STICKERS = {
 };
 Object.assign(PICTURES, STICKERS);
 
+// Game tiles, keyed by game id.
+const letter = (x, y, fill, ch, rot) => `<g transform="rotate(${rot} ${x + 17} ${y + 17})"><rect x="${x}" y="${y}" width="34" height="34" rx="9" fill="${fill}"/><text x="${x + 17}" y="${y + 26}" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" stroke="${INK}" stroke-width="3" paint-order="stroke" style="font-family:inherit">${ch}</text></g>`;
+const bookRow = (y, x, w, fill) => `<rect x="${x}" y="${y}" width="${w}" height="20" rx="6" fill="${fill}"/><path d="M${x + 10} ${y + 6} V${y + 14}" stroke-width="3" fill="none"/>`;
+const GAMES = {
+  spell: `<ellipse cx="60" cy="96" rx="48" ry="5" fill="${INK}" fill-opacity=".12" stroke="none"/>${letter(6, 52, '#ff6fa5', 'C', -6)}${letter(43, 44, '#5aa2ff', 'A', 3)}${letter(80, 52, '#4cc97a', 'T', 7)}${star(60, 20, 12)}`,
+  read: `<rect x="16" y="14" width="88" height="92" rx="14" fill="#fffaf0"/>
+    <circle cx="60" cy="44" r="17" fill="#ffb020"/><path d="M46 34 L44 20 L56 28 M74 34 L76 20 L64 28" fill="#ffb020"/><circle cx="54" cy="43" r="2.5" fill="${INK}" stroke="none"/><circle cx="66" cy="43" r="2.5" fill="${INK}" stroke="none"/><path d="M56 51 Q60 55 64 51" fill="none" stroke-width="3"/>
+    <text x="60" y="94" text-anchor="middle" font-size="30" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">cat</text>`,
+  sight: `<ellipse cx="36" cy="64" rx="26" ry="32" fill="#fff"/><ellipse cx="84" cy="64" rx="26" ry="32" fill="#fff"/>
+    <circle cx="42" cy="68" r="12" fill="${INK}" stroke="none"/><circle cx="90" cy="68" r="12" fill="${INK}" stroke="none"/><circle cx="46" cy="63" r="4" fill="#fff" stroke="none"/><circle cx="94" cy="63" r="4" fill="#fff" stroke="none"/>
+    <path d="M14 24 Q30 12 46 22 M74 22 Q90 12 106 24" fill="none"/>${star(104, 104, 8, '#ff9ec7')}`,
+  story: `<ellipse cx="60" cy="108" rx="46" ry="5" fill="${INK}" fill-opacity=".12" stroke="none"/>${bookRow(86, 14, 86, '#5aa2ff')}${bookRow(64, 22, 80, '#ff6fa5')}${bookRow(42, 12, 84, '#ffb020')}
+    <path d="M78 6 A15 15 0 1 0 96 28 A12 12 0 0 1 78 6 Z" fill="#ffd93d"/>`,
+  sounds: `<path d="M26 22 H100 Q112 22 112 34 V68 Q112 80 100 80 H62 L40 100 V80 H26 Q14 80 14 68 V34 Q14 22 26 22 Z" fill="#fff"/>
+    <text x="63" y="66" text-anchor="middle" font-size="44" font-weight="700" fill="#ff6fa5" stroke="${INK}" stroke-width="3.5" paint-order="stroke" style="font-family:inherit">Aa</text>
+    <path d="M12 96 Q4 104 12 112 M22 94 Q10 104 22 116" fill="none" stroke-width="3.5"/>`,
+  addsub: `<circle cx="38" cy="42" r="30" fill="#4cc97a"/><path d="M38 26 V58 M22 42 H54" fill="none" stroke="#fff" stroke-width="9"/>
+    <circle cx="82" cy="82" r="30" fill="#ff7a59"/><path d="M66 82 H98" fill="none" stroke="#fff" stroke-width="9"/>${star(98, 22, 10)}`,
+  compare: `<path d="M8 56 Q6 26 36 22 L106 30 Q114 32 110 40 L52 58 L110 76 Q114 84 106 86 L36 94 Q6 90 8 60 Z" fill="#5fd38d"/>
+    <path d="M62 38 L68 47 L76 36 M64 78 L70 69 L78 80 M88 32 L92 40 L98 31" fill="#fff" stroke-width="2.5"/>
+    <circle cx="30" cy="30" r="10" fill="#fff"/><circle cx="32" cy="31" r="5" fill="${INK}" stroke="none"/><circle cx="20" cy="70" r="6" fill="#ff9ec7" stroke="none"/>
+    <path d="M70 58 H100" fill="none" stroke="none"/>`,
+  weight: `<path d="M60 40 V98 M38 100 H82" fill="none" stroke-width="6"/><path d="M42 100 H78 L70 88 H50 Z" fill="#ffb020"/>
+    <g transform="rotate(-10 60 36)"><path d="M10 36 H110" fill="none" stroke-width="6"/>
+      <path d="M10 36 L2 62 H34 L26 36 M110 36 L102 62 H134 L126 36" fill="none" stroke-width="0"/>
+      <path d="M12 36 L0 64 H38 Z" fill="#fff" stroke-width="3"/><path d="M108 36 L96 64 H120 Z" fill="#fff" stroke-width="3"/>
+      <rect x="5" y="46" width="26" height="18" rx="4" fill="#7c8aa5"/><circle cx="108" cy="56" r="7" fill="#ffd93d"/></g><circle cx="60" cy="34" r="8" fill="#ff6fa5"/>`,
+  tictactoe: `<rect x="10" y="10" width="100" height="100" rx="20" fill="#cdefff"/><path d="M45 20 V100 M75 20 V100 M20 45 H100 M20 75 H100" fill="none" stroke-width="5"/>
+    ${thick('M24 24 L40 40 M40 24 L24 40', '#ff6fa5', 5)}<circle cx="60" cy="60" r="9" fill="none" stroke="${INK}" stroke-width="11"/><circle cx="60" cy="60" r="9" fill="none" stroke="#ffd93d" stroke-width="5"/>${thick('M84 84 L96 96 M96 84 L84 96', '#ff6fa5', 5)}`,
+  memory: `<g transform="rotate(-12 44 60)"><rect x="12" y="20" width="62" height="86" rx="12" fill="#5aa2ff"/>${star(43, 63, 18, '#fff3b0')}</g>
+    <g transform="rotate(10 76 60)"><rect x="46" y="14" width="62" height="86" rx="12" fill="#fff"/><path d="M77 78 C58 64 56 48 66 44 C72 42 77 46 77 50 C77 46 82 42 88 44 C98 48 96 64 77 78 Z" fill="#ff5a4f"/></g>`,
+  pop: `<path d="M34 78 Q38 98 30 112 M60 84 Q56 100 64 114 M88 76 Q84 96 92 110" fill="none" stroke-width="3"/>
+    <path d="M34 8 C54 8 60 26 56 42 C53 56 42 66 34 66 C26 66 15 56 12 42 C8 26 14 8 34 8 Z" fill="#ff5a4f"/>
+    <path d="M60 26 C82 26 90 46 85 62 C81 76 69 84 60 84 C51 84 39 76 35 62 C30 46 38 26 60 26 Z" fill="#5aa2ff"/>
+    <path d="M90 14 C108 14 114 30 110 44 C107 56 97 64 90 64 C83 64 73 56 70 44 C66 30 72 14 90 14 Z" fill="#ffd93d"/>
+    <path d="M22 20 Q18 28 19 38 M48 38 Q44 46 45 56" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>`,
+  print: `<path d="M14 98 Q40 82 62 98 T106 96" fill="none" stroke="#ff6fa5" stroke-width="7"/>
+    <g transform="rotate(40 60 54)"><rect x="46" y="26" width="28" height="64" rx="5" fill="#ffa526"/><path d="M46 38 H74 M46 78 H74" fill="none" stroke-width="3"/>
+    <path d="M46 26 L60 2 L74 26 Z" fill="#ffd9a0"/><path d="M55 12 L60 2 L65 12 Z" fill="#ffa526" stroke-width="2"/></g>`,
+};
+Object.assign(PICTURES, GAMES);
+
 export const hasArt = (id) => id in PICTURES;
 
 /** A picture for `id`, or null. Decorative: the button around it carries the label. */

@@ -72,10 +72,10 @@ export function renderWorld(root, world, { go, onHome, onPlay, grownUps }) {
 
   const gameTile = (g) => g.paused
     ? el('div', { class: 'tile soon', 'aria-disabled': 'true' },
-      el('span', { class: 'tile-emoji' }, g.emoji), el('span', { class: 'tile-title' }, g.title),
+      el('span', { class: 'tile-emoji' }, art(g.id) || g.emoji), el('span', { class: 'tile-title' }, g.title),
       el('span', { class: 'tile-blurb' }, 'Taking a nap — back soon!'))
     : el('button', { class: 'tile', style: { '--accent': g.color }, onclick: () => { sfx.tap(); onPlay(g.id); } },
-      el('span', { class: 'tile-emoji' }, g.emoji), el('span', { class: 'tile-title' }, g.title), el('span', { class: 'tile-blurb' }, g.blurb));
+      el('span', { class: 'tile-emoji' }, art(g.id) || g.emoji), el('span', { class: 'tile-title' }, g.title), el('span', { class: 'tile-blurb' }, g.blurb));
 
   root.append(
     el('header', { class: 'topbar' },
@@ -84,7 +84,7 @@ export function renderWorld(root, world, { go, onHome, onPlay, grownUps }) {
       el('div', { class: 'topbar-right' }, soundToggle(), tappablePip(70, world.say))),
     el('section', { class: 'tiles world-games' }, list.map(gameTile),
       (world.links || []).map((l) => el('button', { class: 'tile', style: { '--accent': l.color }, onclick: () => { sfx.tap(); go(l.hash); } },
-        el('span', { class: 'tile-emoji' }, l.emoji), el('span', { class: 'tile-title' }, l.title), el('span', { class: 'tile-blurb' }, l.blurb)))));
+        el('span', { class: 'tile-emoji' }, art(l.hash.split('/').pop()) || l.emoji), el('span', { class: 'tile-title' }, l.title), el('span', { class: 'tile-blurb' }, l.blurb)))));
   setTimeout(() => speak(world.say), 250);
   return () => {};
 }
