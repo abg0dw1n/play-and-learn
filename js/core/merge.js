@@ -26,7 +26,7 @@ export function syncable(state) {
 }
 
 const COUNTERS = { stars: [0, 1e6], gifts: [0, 99], eggN: [0, 10], treats: [0, 30], giftsOpened: [0, 9999], giftTick: [0, 9] };
-const SETS = ['stickers', 'shinies', 'decor', 'hatched', 'secrets', 'visited'];
+const SETS = ['stickers', 'shinies', 'decor', 'hatched', 'secrets', 'visited', 'rareQueue'];
 const SPECIAL = new Set([...Object.keys(COUNTERS), ...SETS, 'games', 'pets', 'world', 'daily', 'resetAt']);
 
 export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

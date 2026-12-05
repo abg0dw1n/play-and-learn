@@ -46,8 +46,14 @@ export async function awardRare(game, { perfect = false, difficulty = store.getD
   const active = games.filter((g) => !g.paused); // a game that is napping can't be required
   const open = worlds.map((w) => ({ ...w, games: w.games.filter((id) => active.some((g) => g.id === id)) }));
   const won = unlocked({ game, perfect, difficulty, now, stats, have: new Set(have), commons: COMMON_EMOJIS, worlds: open, games: active });
-  if (won.length) store.set({ stickers: [...have, ...won.map((r) => r.emoji)], newest: won[won.length - 1].emoji });
-  return won;
+  // One sticker per finished game. If she earned more than one rare sticker at once, the rest wait in a queue and
+  // come one at a time with her next finished games, so nothing she earned is lost and no game pays out twice.
+  const waiting = (store.get().rareQueue || []).filter((e) => RARE_EMOJIS.has(e) && !have.includes(e));
+  const next = [...waiting, ...won.map((r) => r.emoji).filter((e) => !waiting.includes(e))];
+  if (!next.length) return [];
+  const [give, ...rest] = next;
+  store.set({ stickers: [...have, give], newest: give, rareQueue: rest });
+  return [RARE.find((r) => r.emoji === give)];
 }
 
 /** Give a new sticker; returns [emoji, name], or null once she has them all. */

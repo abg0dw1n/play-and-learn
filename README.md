@@ -96,6 +96,8 @@ They show as ❓ in My World with a hint when tapped (the hints are the rules, f
 (tested by `node tests/rare.test.mjs`); each game tells the finish screen whether it was `perfect`. Add one by adding an entry to `RARE`,
 then make its voice clips (name + "Wow! A rare sticker! You got …" line; see `tools/ui-lines.json`).
 
+**One reward per finished game.** A finish gives one sticker (a rare one takes the everyday sticker's place) and at most one gift box. If she earns several rare stickers at once (say a perfect Balloon Pop stage unlocks both 💎 and 🎯), the extras wait in `rareQueue` and arrive one per game after, so nothing is lost (`node tests/onereward.test.mjs`).
+
 ## My World
 `#/stickers` has four tabs along the bottom (`js/ui/myworld.js`): 🌈 **World** (the living scene, places and magic), 🐾 **Pets** (the egg, her pets, Pip's closet; `js/ui/world-pets.js`), 📖 **Book** (the Wonder Book: stickers, rare, secrets; `js/ui/world-book.js`) and 🎁 **Today** (gift boxes, daily hunt, goal, trail; `js/ui/world-today.js`). A red dot marks a tab with something waiting; a ready egg opens the Pets tab. Scene in `js/world/scene.js`, styles in `css/world.css`, data in `js/world/data.js`, rules in `js/world/progress.js`; `node tests/world.test.mjs`, `node tests/pets.test.mjs`.
 - **Opening a sticker:** the finish screen shows a glowing pack she taps; a perfect game on Growing Strong+ has a 40% chance of a ✨ shiny version; the sticker then flies to the My World button and lands in her world with a spotlight.

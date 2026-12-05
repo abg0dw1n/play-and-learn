@@ -34,10 +34,12 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
   // Sticker first: on the very first finish it also turns stars from before the
   // sticker book into stickers, and this game's star must not be counted twice.
   const before = owned();
-  const sticker = awardSticker(); // [emoji, name] or null once she has them all
   const totalStars = store.addStar();
+  // One sticker per finished game: a rare one if she earned it (it takes the everyday sticker's place; any other
+  // rare ones she earned wait for her next games), otherwise an everyday sticker.
   let rare = [];
   try { rare = await awardRare(game, { perfect }); } catch { /* the everyday sticker still counts */ }
+  const sticker = rare.length ? null : awardSticker(); // [emoji, name], or null (a rare one instead, or she has them all)
   if (!alive()) return; // she left while this was being worked out
   // Everything below is extra: if any of it fails, the sticker she earned still counts.
   let shiny = false;
@@ -68,12 +70,12 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
         shiny && el('div', { class: 'shiny-badge' }, '✨ SHINY! ✨'),
         el('div', { class: 'sticker-big' }, sticker[0]),
         el('div', { class: 'sticker-label' }, 'New sticker!'))
-      : el('div', { class: 'trophy' }, '🏆'));
+      : rare.length ? null : el('div', { class: 'trophy' }, '🏆'));
     stage.append(
       ...(scored ? [scoreStars(score, total)] : []), // append() would print a null as the word "null"
       el('h2', {}, cheer),
       el('p', { class: 'earned' }, '+1 ⭐  ', el('span', {}, `You have ${totalStars} ${totalStars === 1 ? 'star' : 'stars'}!`)));
-    lines.push(...(say ? [].concat(say) : []), finishLine(sticker), ...rare.map(rareLine));
+    lines.push(...(say ? [].concat(say) : []), ...(rare.length ? [] : [finishLine(sticker)]), ...rare.map(rareLine));
     if (shiny) lines.push("It's a shiny one!");
     if (extra.set) { stage.append(banner(extra.set.bonus.emoji, `${extra.set.name} set done! New decoration!`)); lines.push(setLine(extra.set)); }
     for (const sc of extra.scenes) { stage.append(banner(sc.icon, `New place: ${sc.name}!`)); lines.push('A new place for your world!', sc.name); }

@@ -54,7 +54,8 @@ export function afterFinish({ game, before, after, now = new Date(), perfect = f
   const daily = dailyToday(now);
   const games = daily.games.includes(game.id) ? daily.games : [...daily.games, game.id];
   let claimed = daily.claimed;
-  if (games.length >= DAILY_NEED && !claimed) { claimed = true; gifts++; out.gifts++; out.giftFrom.push('daily'); }
+  // At most one gift box per finished game: if the every-3-games box came now, the daily hunt's box waits for the next game.
+  if (games.length >= DAILY_NEED && !claimed && !out.gifts) { claimed = true; gifts++; out.gifts++; out.giftFrom.push('daily'); }
   out.daily = { count: Math.min(games.length, DAILY_NEED), need: DAILY_NEED, justDone: out.giftFrom.includes('daily'), started: daily.games.length === 0 };
 
   const patch = { gifts: Math.min(gifts, 99), giftTick: tick, daily: { day: daily.day, games, claimed } };
