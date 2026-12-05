@@ -731,3 +731,11 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 }
 /* Keyboard users (parents trying it on a computer) can see where they are */
 :focus-visible { outline: 4px solid #4d96ff; outline-offset: 3px; border-radius: 12px; }
+
+/* Hand-drawn pictures (js/ui/art.js) */
+.art { display: block; width: 100%; height: 100%; }
+.art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tile-emoji:has(> .art) { font-size: 0; }
+.tile-emoji > .art { width: clamp(5.4rem, 23vw, 7.6rem); height: clamp(5.4rem, 23vw, 7.6rem); }
+@media (min-width: 800px) { .tile-emoji > .art { width: 10rem; height: 10rem; } }
+.worlds .world-tile .tile-emoji:has(> .art) { height: auto; margin-bottom: 4px; }

@@ -1,4 +1,5 @@
 // Home screen (4 big picture tiles + Pip) and the world pages that list each world's games.
+import { art } from './art.js';
 import { el } from '../core/util.js';
 import { store } from '../core/store.js';
 import { speak, soundToggle } from '../core/voice.js';
@@ -47,7 +48,7 @@ export function renderHome(root, { go, onGrownUps }) {
   const tile = (emoji, title, color, hash, extra = '') => el('button', {
     class: 'tile world-tile', style: { '--accent': color }, 'aria-label': title,
     onclick: () => { sfx.tap(); go(hash); },
-  }, el('span', { class: 'tile-emoji' }, emoji), el('span', { class: 'tile-title' }, title), extra && el('span', { class: 'tile-blurb' }, extra));
+  }, el('span', { class: 'tile-emoji' }, art(hash === '#/stickers' ? 'myworld' : hash.split('/').pop()) || emoji), el('span', { class: 'tile-title' }, title), extra && el('span', { class: 'tile-blurb' }, extra));
 
   root.append(
     el('header', { class: 'home-head' },
