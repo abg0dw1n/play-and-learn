@@ -43,7 +43,7 @@ export function renderBook(host) {
     const hint = el('p', { class: 'rare-hint', role: 'status' }, 'Rare stickers are hard to find! Tap a ❓ for a hint.');
     const grid = el('div', { class: 'sticker-grid rare-grid' }, RARE.map((r) => {
       const got = have.includes(r.emoji);
-      const cell = el('button', { class: `sticker ${r.rarity}${got ? '' : ' mystery'}`, 'aria-label': got ? `${r.name}, ${r.rarity} sticker` : `A ${r.rarity} sticker not found yet` }, got ? (art(r.emoji) || r.emoji) : '❓');
+      const cell = el('button', { class: `sticker ${r.rarity}${got ? '' : ' mystery'}`, 'aria-label': got ? `${r.name}, ${r.rarity} sticker` : `A ${r.rarity} sticker not found yet` }, got ? (art(r.emoji) || r.emoji) : [art(r.emoji), el('span', { class: 'mystery-mark', 'aria-hidden': 'true' }, '❓')]);
       cell.addEventListener('click', () => {
         hint.textContent = got ? `${r.emoji} ${r.name}: ${r.hint}` : `Hint: ${r.hint}`;
         if (got) { wiggle(cell); sfx.tap(); speak(NAMES[r.emoji] || r.emoji); } else { sfx.tap(); speak(`This is ${r.rarity === 'legendary' ? 'a legendary' : 'a rare'} sticker. Can you find it?`); }

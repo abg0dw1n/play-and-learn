@@ -743,3 +743,30 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 .rare-emoji > .art { width: 132px; height: 132px; }
 .rare-emoji:has(> .art) { font-size: 0; }
 .sticker.rare > .art, .sticker.legendary > .art { width: 74%; height: 74%; margin: auto; }
+
+/* ---------- Rarity frames: a violet foil card for rare, a gold one for legendary ---------- */
+.rare-sticker { --frame: linear-gradient(135deg, #d8c4ff, #8a5cf0 32%, #efe6ff 50%, #8a5cf0 68%, #c6a8ff); --glow: rgba(138,92,240,.75); }
+.rare-sticker.legendary { --frame: linear-gradient(135deg, #fff3b0, #e8a200 30%, #fff9d8 50%, #e8a200 70%, #ffe27a); --glow: rgba(255,190,0,.95); }
+.rare-emoji, .rare-sticker.legendary .rare-emoji {
+  position: relative; overflow: hidden; border-radius: 38px; border: 8px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box, var(--frame) border-box; box-shadow: 0 0 34px var(--glow);
+}
+.rare-emoji::after { /* the foil sweep: once for rare, on repeat for legendary */
+  content: ''; position: absolute; inset: -30%; pointer-events: none; transform: translateX(-130%);
+  background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%); animation: foil 1.5s .6s ease-out 1 forwards;
+}
+.rare-sticker.legendary .rare-emoji::after { animation: foil 3.4s 1s ease-in-out infinite; }
+@keyframes foil { to { transform: translateX(130%); } }
+.rare-sticker.legendary .rare-emoji { animation: shimmer 2.4s ease-in-out infinite; }
+
+.sticker.rare, .sticker.legendary {
+  --frame: linear-gradient(135deg, #d8c4ff, #8a5cf0 32%, #efe6ff 50%, #8a5cf0 68%, #c6a8ff);
+  border: 4px solid transparent; border-radius: 28px; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--frame) border-box;
+  box-shadow: 0 6px 0 rgba(0,0,0,.12), 0 0 12px rgba(138,92,240,.45); display: grid; place-items: center;
+}
+.sticker.legendary { --frame: linear-gradient(135deg, #fff3b0, #e8a200 30%, #fff9d8 50%, #e8a200 70%, #ffe27a); box-shadow: 0 6px 0 rgba(0,0,0,.12), 0 0 16px rgba(255,190,0,.8); }
+/* Not found yet: a dim silhouette with a question mark, so she can see what she is hunting for */
+.sticker.mystery { background: linear-gradient(#f6f2ff, #f6f2ff) padding-box, var(--frame) border-box; position: relative; font-size: 0; }
+.sticker.legendary.mystery { background: linear-gradient(#fff8e0, #fff8e0) padding-box, var(--frame) border-box; }
+.sticker.mystery > .art { width: 70%; height: 70%; filter: brightness(0) saturate(0); opacity: .2; }
+.sticker.mystery > .mystery-mark { position: absolute; right: 8%; bottom: 8%; font-size: 1.3rem; }
