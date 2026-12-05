@@ -5,6 +5,7 @@ import { store, levelCap, DIFFICULTY_NAMES } from '../core/store.js';
 import { sfx } from '../core/sfx.js';
 import { ownedCommon, ownedRare, STICKERS, RARE } from '../core/stickers.js';
 import { THEMES, setTheme, currentTheme } from '../core/themes.js';
+import { applyNight } from '../core/night.js';
 import { games } from '../games/index.js';
 import { speak } from '../core/voice.js';
 import { CHARACTERS, guide, setPose } from '../core/guide.js';
@@ -55,6 +56,18 @@ export function openGrownUps({ go, done }) {
       grid.querySelectorAll('.look-opt').forEach((o) => o.classList.toggle('on', o === opt));
     });
     grid.append(opt);
+  });
+
+  // Night mode
+  const nightRow = el('div', { class: 'diff-row' });
+  [['auto', '🌙 Auto (evenings)'], ['on', '🌙 Always'], ['off', '☀️ Off']].forEach(([id, label]) => {
+    const on = (s.nightMode || 'auto') === id;
+    const b = el('button', { type: 'button', class: `diff-btn${on ? ' on' : ''}`, 'aria-pressed': String(on) }, label);
+    b.addEventListener('click', () => {
+      store.set({ nightMode: id }); applyNight(); sfx.tap();
+      nightRow.querySelectorAll('.diff-btn').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    });
+    nightRow.append(b);
   });
 
   // Pip's voice
@@ -191,6 +204,7 @@ export function openGrownUps({ go, done }) {
       el('label', {}, 'Name (used in the "Great job" cheer)', nameInput),
       el('h3', {}, 'Challenge level'), diffRow,
       el('h3', {}, 'Look'), grid,
+      el('h3', {}, 'Night mode'), el('p', { class: 'lock-note' }, 'A calm, dimmer look from 7:30 pm to 6 am. Pip yawns.'), nightRow,
       el('h3', {}, 'Pip the…'), charGrid,
       el('h3', {}, "Pip's voice"), voiceRow,
       el('h3', {}, '🔄 Sync across devices'), syncBox,

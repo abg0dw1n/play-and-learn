@@ -7,6 +7,7 @@ import { games, worlds, worldOf } from './games/index.js';
 import { renderWorksheets, renderWorksheet } from './worksheets/hub.js';
 import { renderPrintShop } from './print/shop.js';
 import { applyTheme } from './core/themes.js';
+import { watchNight } from './core/night.js';
 import { renderHome, renderWorld } from './ui/home.js';
 import { grownUpsButton, openGrownUps } from './ui/grownups.js';
 import { installLock, screenAllowed } from './core/lock.js';
@@ -14,6 +15,7 @@ import { sync } from './core/sync.js';
 
 const app = document.getElementById('app');
 applyTheme();
+watchNight();
 let cleanup = null;
 
 function go(hash) {
@@ -24,6 +26,7 @@ function go(hash) {
 const grownUps = () => grownUpsButton(() => openGrownUps({ go, done: route }));
 installLock(() => go('#/'));
 
+let lastDepth = 0;
 function route() {
   cleanup?.();
   cleanup = null;
@@ -32,6 +35,12 @@ function route() {
   const [, page, id] = location.hash.replace(/^#\/?/, '#/').split('/');
   if (!screenAllowed(page)) { location.replace('#/'); return; } // play lock: only home, worlds, games and stickers
   document.body.dataset.page = page || 'home';
+  // Screens slide in from the right going deeper (home > world > game) and from the left coming back.
+  const depth = { world: 1, stickers: 1, print: 1, worksheets: 1, 'sound-check': 1, play: 2, worksheet: 2 }[page] ?? 0;
+  app.classList.toggle('going-back', depth < lastDepth);
+  lastDepth = depth;
+  const wid = page === 'world' ? id : page === 'play' ? worldOf(id) : '';
+  if (wid) document.body.dataset.world = wid; else delete document.body.dataset.world;
   const game = page === 'play' && games.find((g) => g.id === id && !g.paused);
   const world = page === 'world' && worlds.find((w) => w.id === id);
   if (game) {
@@ -84,4 +93,10 @@ sync.start();
 
 if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// The opening screen lingers just long enough to be seen, then fades away.
+{
+  const splash = document.getElementById('splash');
+  if (splash) setTimeout(() => { splash.classList.add('gone'); setTimeout(() => splash.remove(), 450); }, 700);
 }

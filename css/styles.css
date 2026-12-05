@@ -780,3 +780,41 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 .sticker.locked > .art { filter: brightness(0); opacity: .1; }
 .sticker-big > .art { width: 76%; height: 76%; }
 .sticker-big:has(> .art) { font-size: 0; }
+
+/* ---------- Finish screen: one big button, the rest smaller ---------- */
+.finish-actions { max-width: 460px; margin: 0 auto; row-gap: 12px; }
+.finish-actions .big-btn.again { flex: 1 1 100%; font-size: 2rem; padding: 20px 30px; }
+.finish-actions .big-btn:not(.again) { flex: 1 1 auto; font-size: 1.05rem; padding: 10px 18px; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.finish-actions .big-btn.book { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 70%, #000 20%); }
+
+/* ---------- Night mode ---------- */
+html.night body::after { background: linear-gradient(180deg, #1d2155 0%, #3a2f6e 100%); }
+html.night body::before { opacity: .12 !important; }
+html.night #app { filter: brightness(.9) saturate(.88); }
+html.night .scene { filter: brightness(.82) saturate(.85); }
+
+/* ---------- Screens slide in the same way every time (forward from the right) ---------- */
+@keyframes screen-in { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes screen-back { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+#app > .screen { animation: screen-in .22s ease-out both; }
+#app.going-back > .screen { animation-name: screen-back; }
+@media (prefers-reduced-motion: reduce) { #app > .screen, #app.going-back > .screen { animation: none; } }
+
+/* ---------- A soft bounce on every button press ---------- */
+@keyframes boing { 0% { transform: scale(1); } 40% { transform: scale(.94, 1.05); } 100% { transform: scale(1); } }
+.tile:active, .big-btn:active, .choice:active { transition: transform .08s; }
+
+/* ---------- Each world has its own mood behind the tiles ---------- */
+body[data-world='reading']::after { background: linear-gradient(180deg, #ffd6ea 0%, #fff0c9 100%); }
+body[data-world='math']::after { background: linear-gradient(180deg, #cfe4ff 0%, #e4f7ff 100%); }
+body[data-world='fun']::after { background: linear-gradient(180deg, #ffe0b3 0%, #ffd1e6 100%); }
+html.night body[data-world]::after { background: linear-gradient(180deg, #1d2155 0%, #3a2f6e 100%); }
+.finish-actions .big-btn:not(.again) { flex: 1 1 0; min-width: 0; padding: 10px 8px; font-size: 1rem; white-space: nowrap; }
+html.night .grownups, html.night .unlock-btn { color: #e8e4ff; border-color: rgba(232,228,255,.45); }
+
+/* ---------- Opening screen: Pip on a pink sky while the app wakes up ---------- */
+#splash { position: fixed; inset: 0; z-index: 50; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 14px; background: linear-gradient(180deg, #ffd6ec, #c9e9ff); transition: opacity .35s ease; }
+#splash img { border-radius: 30px; box-shadow: 0 8px 0 rgba(0,0,0,.12); animation: pop .6s ease-out both; }
+#splash b { font-size: 1.8rem; color: #ff3d9a; }
+#splash.gone { opacity: 0; pointer-events: none; }
+html.night #splash { background: linear-gradient(180deg, #1d2155, #3a2f6e); }

@@ -173,3 +173,9 @@ device. **Forgot it?** Tap "Forgot PIN?" on the pad and answer a times-table que
 and clears the old PIN, so you choose a new one next time you lock. `tests/lock-e2e.mjs` checks all of this in a browser.
 It guards against wandering inside the app; for a hard lock on the whole phone use iPhone Guided Access or Android app pinning.
 Code: `js/core/lock.js`.
+
+## Look and feel
+- **Pictures** (`js/ui/art.js`): every sticker, pet, decoration, game tile and place is hand-drawn inline SVG in one style (soft flat colors, thick plum outline), keyed by the emoji or game id it replaces. `art(id)` returns the picture or `null`, and callers fall back to the emoji. Rare stickers get violet or gold foil frames; undiscovered ones show as silhouettes.
+- **Night mode** (`js/core/night.js`): 7:30 pm to 6 am the app dims and Pip yawns. Grown-ups can set Auto, Always or Off (a device setting, not synced).
+- **Motion**: screens slide in from the right going deeper and from the left coming back (`app.js` sets `going-back`); worlds have their own sky; an opening screen fades after about 0.7 s. All of it is off under reduced motion.
+- **Fonts**: Fredoka is self-hosted in `fonts/`.

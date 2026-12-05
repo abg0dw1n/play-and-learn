@@ -1,5 +1,6 @@
 // Home screen (4 big picture tiles + Pip) and the world pages that list each world's games.
 import { art } from './art.js';
+import { nightOn } from '../core/night.js';
 import { el } from '../core/util.js';
 import { store } from '../core/store.js';
 import { speak, soundToggle } from '../core/voice.js';
@@ -24,7 +25,7 @@ function greetingSpeech(name) {
 
 /** Pip you can tap: waves, winks and says something. */
 function tappablePip(size, line) {
-  const pip = guide('happy', size, 'pip-tap', store.get().character);
+  const pip = guide(nightOn() ? 'sleepy' : 'happy', size, 'pip-tap', store.get().character);
   pip.setAttribute('role', 'button');
   pip.setAttribute('aria-label', 'Pip');
   pip.removeAttribute('aria-hidden');

@@ -31,11 +31,13 @@ const arms = {
   happy: '<ellipse cx="38" cy="140" rx="10" ry="22" transform="rotate(18 38 140)" fill="var(--pip)"/><ellipse cx="122" cy="140" rx="10" ry="22" transform="rotate(-18 122 140)" fill="var(--pip)"/>',
   wink: '<ellipse cx="38" cy="140" rx="10" ry="22" transform="rotate(18 38 140)" fill="var(--pip)"/><ellipse cx="128" cy="112" rx="10" ry="23" transform="rotate(-35 128 112)" fill="var(--pip)"/>',
   cheer: '<ellipse cx="30" cy="104" rx="10" ry="24" transform="rotate(-28 30 104)" fill="var(--pip)"/><ellipse cx="130" cy="104" rx="10" ry="24" transform="rotate(28 130 104)" fill="var(--pip)"/>',
+  sleepy: '<ellipse cx="38" cy="140" rx="10" ry="22" transform="rotate(18 38 140)" fill="var(--pip)"/><ellipse cx="122" cy="140" rx="10" ry="22" transform="rotate(-18 122 140)" fill="var(--pip)"/>',
   think: '<ellipse cx="38" cy="140" rx="10" ry="22" transform="rotate(18 38 140)" fill="var(--pip)"/><ellipse cx="104" cy="130" rx="10" ry="20" transform="rotate(50 104 130)" fill="var(--pip)"/>',
   oops: '<ellipse cx="40" cy="138" rx="10" ry="22" transform="rotate(10 40 138)" fill="var(--pip)"/><ellipse cx="120" cy="138" rx="10" ry="22" transform="rotate(-10 120 138)" fill="var(--pip)"/>',
 };
 
 const eyes = {
+  sleepy: `<path d="M53 86 Q62 96 71 86" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M89 86 Q98 96 107 86" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   happy: `<ellipse cx="62" cy="86" rx="7" ry="9.5" fill="${INK}"/><ellipse cx="98" cy="86" rx="7" ry="9.5" fill="${INK}"/><circle cx="64.5" cy="82.5" r="2.7" fill="#fff"/><circle cx="100.5" cy="82.5" r="2.7" fill="#fff"/>`,
   cheer: `<path d="M53 90 Q62 77 71 90" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M89 90 Q98 77 107 90" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   wink: `<ellipse cx="62" cy="86" rx="7" ry="9.5" fill="${INK}"/><circle cx="64.5" cy="82.5" r="2.7" fill="#fff"/><path d="M89 87 Q98 79 107 87" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
@@ -44,6 +46,7 @@ const eyes = {
 };
 
 const mouth = {
+  sleepy: `<path d="M72 108 Q80 115 88 108" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   happy: `<path d="M66 105 Q80 124 94 105 Z" fill="#7a2c4d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M72 114 Q80 121 88 114 Q80 110 72 114Z" fill="#ff8fb1"/>`,
   cheer: `<path d="M60 102 Q80 136 100 102 Z" fill="#7a2c4d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M68 119 Q80 129 92 119 Q80 112 68 119Z" fill="#ff8fb1"/>`,
   wink: `<path d="M66 105 Q80 124 94 105 Z" fill="#7a2c4d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M72 114 Q80 121 88 114 Q80 110 72 114Z" fill="#ff8fb1"/>`,
@@ -136,6 +139,7 @@ export function guideSvg(pose = 'happy', character = 'bunny') {
   const colorAttr = ch.colors ? ` style="--pip:${ch.colors.pip};--pip-light:${ch.colors.light};--pip-dark:${ch.colors.dark}"` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 190" aria-hidden="true" focusable="false"${colorAttr}>
 ${p === 'cheer' ? sparkles : ''}
+${p === 'sleepy' ? `<g fill="#9275e0" font-family="Fredoka, sans-serif" font-weight="700"><text x="118" y="44" font-size="26">z</text><text x="134" y="26" font-size="20">z</text><text x="146" y="12" font-size="14">z</text></g>` : ''}
 ${headDecor(ch.id, p)}
 <ellipse cx="58" cy="182" rx="17" ry="9" fill="var(--pip-dark)"/><ellipse cx="102" cy="182" rx="17" ry="9" fill="var(--pip-dark)"/>
 <ellipse cx="80" cy="148" rx="42" ry="36" fill="var(--pip)"/><ellipse cx="80" cy="154" rx="26" ry="24" fill="var(--pip-light)"/>

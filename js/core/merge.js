@@ -15,7 +15,7 @@
 // and everything else comes from the server (a new device adopts her progress) unless the server has nothing yet.
 
 /** Settings that belong to one device and are never synced: sound, the play-lock PIN, the device voice. */
-export const DEVICE_ONLY = ['sound', 'pinHash', 'pinSalt', 'locked', 'pinFails', 'pinWaitUntil', 'voiceName', 'soundSpellings', 'newest'];
+export const DEVICE_ONLY = ['sound', 'pinHash', 'pinSalt', 'locked', 'pinFails', 'pinWaitUntil', 'voiceName', 'soundSpellings', 'newest', 'nightMode'];
 
 /** The part of the saved state that syncs. */
 export function syncable(state) {
