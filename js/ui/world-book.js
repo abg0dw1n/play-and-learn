@@ -26,7 +26,7 @@ export function renderBook(host) {
     el('div', { class: 'wonder-parts' }, w.parts.map((p) => el('span', { class: `wonder-chip${p.found === p.total ? ' full' : ''}`, title: p.label }, `${p.icon} ${p.found}/${p.total}`))));
 
   const sticker = (e, got, extra = '') => {
-    const c = el('button', { class: `sticker${got ? '' : ' locked'}${(st().shinies || []).includes(e) ? ' shiny' : ''}${extra}`, 'aria-label': got ? NAMES[e] : 'Not found yet' }, e);
+    const c = el('button', { class: `sticker${got ? '' : ' locked'}${(st().shinies || []).includes(e) ? ' shiny' : ''}${extra}`, 'aria-label': got ? NAMES[e] : 'Not found yet' }, art(e) || e);
     c.addEventListener('click', () => { if (got) { wiggle(c); sfx.tap(); speak(NAMES[e] || e); } else { sfx.tap(); speak('Play a game to find this one!'); } });
     return c;
   };

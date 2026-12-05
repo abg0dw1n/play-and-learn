@@ -773,3 +773,10 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 
 .world-games .tile-emoji > .art { width: clamp(4.6rem, 20vw, 6rem); height: clamp(4.6rem, 20vw, 6rem); }
 .world-games .tile-emoji:has(> .art) { height: auto; margin-bottom: 2px; }
+
+/* Everyday stickers drawn as pictures */
+.sticker > .art { width: 76%; height: 76%; margin: auto; }
+.sticker:has(> .art) { display: grid; place-items: center; font-size: 0; }
+.sticker.locked > .art { filter: brightness(0); opacity: .1; }
+.sticker-big > .art { width: 76%; height: 76%; }
+.sticker-big:has(> .art) { font-size: 0; }

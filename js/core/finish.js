@@ -69,7 +69,7 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
     stage.append(sticker
       ? el('div', { class: `new-sticker sticker-reveal${shiny ? ' shiny-reveal' : ''}` },
         shiny && el('div', { class: 'shiny-badge' }, '✨ SHINY! ✨'),
-        el('div', { class: 'sticker-big' }, sticker[0]),
+        el('div', { class: 'sticker-big' }, art(sticker[0]) || sticker[0]),
         el('div', { class: 'sticker-label' }, 'New sticker!'))
       : rare.length ? null : el('div', { class: 'trophy' }, '🏆'));
     stage.append(
