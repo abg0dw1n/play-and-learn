@@ -290,7 +290,6 @@ const DECOR_ART = {
 };
 Object.assign(PICTURES, DECOR_ART);
 PICTURES['🏖️'] = PICTURES['⛱️'];
-PICTURES['🪐'] = PICTURES['🪐'];
 
 export const hasArt = (id) => id in PICTURES;
 
