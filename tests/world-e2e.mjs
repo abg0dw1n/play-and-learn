@@ -16,7 +16,7 @@ await page.waitForSelector('.pack');
 ok(!(await page.$('.new-sticker')), 'pack first, sticker hidden');
 await page.screenshot({ path: process.argv[2] + '/pack.png' });
 await page.click('.pack', { force: true });
-await page.waitForSelector('.new-sticker');
+await page.waitForSelector('.new-sticker, .rare-sticker'); // a perfect finish earns the diamond, which takes the everyday sticker's place
 ok(true, 'sticker revealed after tap');
 const banners = await page.$$eval('.banner', (n) => n.map((x) => x.textContent));
 console.log(banners);
