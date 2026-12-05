@@ -43,8 +43,11 @@ async function checkPin(pin) {
   return `Not right. ${MAX_TRIES - fails} ${MAX_TRIES - fails === 1 ? 'try' : 'tries'} left.`;
 }
 
-/** A number pad in a dialog. Resolves with the digits, or null if cancelled. `check(pin)` may return an error message to keep it open. */
-function askPin(title, { note = '', check } = {}) {
+const FORGOT = 'forgot';
+
+/** A number pad in a dialog. Resolves with the digits, or null if cancelled. `check(pin)` may return an error message to keep it open.
+ *  With `forgot`, a "Forgot PIN?" link closes it with FORGOT. */
+function askPin(title, { note = '', check, forgot = false } = {}) {
   return new Promise((resolve) => {
     let digits = '';
     let busy = false;
@@ -65,7 +68,8 @@ function askPin(title, { note = '', check } = {}) {
     const pad = el('div', { class: 'pin-pad' },
       ...'123456789'.split('').map((d) => key(d, () => press(d))),
       key('✕', () => dlg.close(''), 'alt'), key('0', () => press('0')), key('⌫', () => { if (!busy) { digits = digits.slice(0, -1); draw(); } }, 'alt'));
-    const dlg = el('dialog', { class: 'settings pin-dialog', 'aria-label': title }, el('h2', {}, title), dots, msg, pad);
+    const dlg = el('dialog', { class: 'settings pin-dialog', 'aria-label': title }, el('h2', {}, title), dots, msg, pad,
+      ...(forgot ? [el('button', { type: 'button', class: 'pin-forgot', onclick: () => dlg.close(FORGOT) }, 'Forgot PIN?')] : []));
     dlg.addEventListener('keydown', (e) => {
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace' && !busy) { digits = digits.slice(0, -1); draw(); }
@@ -112,8 +116,44 @@ export async function changePin() {
   return true;
 }
 
+/** A grown-up check a 5-year-old can't pass: a times-table question, typed. Resolves true when answered right. */
+function grownUpGate() {
+  return new Promise((resolve) => {
+    const r = () => 6 + Math.floor(Math.random() * 4); // 6 to 9
+    let a = r(), b = r();
+    const q = el('p', { class: 'gate-q' });
+    const input = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Answer', maxlength: '3' });
+    const msg = el('p', { class: 'pin-msg', role: 'status' }, '');
+    const ask = () => { q.textContent = `What is ${a} × ${b}?`; input.value = ''; };
+    const submit = () => {
+      if (Number(input.value.trim()) === a * b) { dlg.close('yes'); return; }
+      a = r(); b = r(); ask();
+      msg.textContent = 'Not right. Here is a new one.'; msg.classList.add('bad');
+      input.focus();
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    const dlg = el('dialog', { class: 'settings pin-dialog gate-dialog', 'aria-label': 'Grown-ups check' },
+      el('h2', {}, 'Grown-ups only'),
+      el('p', {}, 'Answer this to unlock. The old PIN will be cleared and you can choose a new one next time you lock.'),
+      q, input, msg,
+      el('div', { class: 'gate-actions' },
+        el('button', { type: 'button', class: 'pin-key alt', onclick: () => dlg.close('') }, 'Cancel'),
+        el('button', { type: 'button', class: 'pin-key', onclick: submit }, 'OK')));
+    dlg.addEventListener('close', () => { const ok = dlg.returnValue === 'yes'; dlg.remove(); resolve(ok); });
+    ask();
+    document.body.append(dlg);
+    dlg.showModal();
+    input.focus();
+  });
+}
+
 async function unlockFlow(onUnlocked) {
-  if (!await askPin('Grown-ups: enter the PIN', { check: checkPin })) return;
+  const got = await askPin('Grown-ups: enter the PIN', { check: checkPin, forgot: true });
+  if (!got) return;
+  if (got === FORGOT) {
+    if (!await grownUpGate()) return;
+    store.set({ pinHash: null, pinSalt: null, pinFails: 0, pinWaitUntil: 0 }); // choose a new PIN next time
+  }
   store.set({ locked: false });
   apply();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
@@ -126,6 +166,16 @@ let badge = null;
 
 const keepIn = () => { history.pushState(null, '', location.href); }; // back / swipe-back stays in the app
 const warnLeave = (e) => { e.preventDefault(); e.returnValue = ''; };
+
+/** A press-and-hold button that unlocks (after the PIN). Used for the corner badge and, on the home screen, in the
+ *  usual Grown-ups spot so there is always an obvious way back in. */
+export function unlockButton() {
+  const b = makeBadge();
+  b.className = 'grownups';
+  b.textContent = '🔒 Grown-ups (hold)';
+  b.setAttribute('aria-label', 'Grown-ups: press and hold, then enter the PIN');
+  return b;
+}
 
 function makeBadge() {
   let timer;

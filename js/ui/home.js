@@ -6,7 +6,7 @@ import { sfx } from '../core/sfx.js';
 import { guide, setPose } from '../core/guide.js';
 import { ownedCommon, ownedRare, STICKERS } from '../core/stickers.js';
 import { games, worlds } from '../games/index.js';
-import { isLocked } from '../core/lock.js';
+import { isLocked, unlockButton } from '../core/lock.js';
 
 export const PIP_GREETING = "Hi! I'm Pip. What do you want to play?";
 const PIP_INTRO = "I'm Pip. What do you want to play?"; // recorded separately so a name can go between "Hi" and this
@@ -59,7 +59,8 @@ export function renderHome(root, { go, onGrownUps }) {
     el('section', { class: 'tiles worlds' },
       ...worlds.map((w) => tile(w.emoji, w.title, w.color, `#/world/${w.id}`)),
       tile('🌈', 'My World', '#43b05c', '#/stickers', `${ownedCommon().length} of ${STICKERS.length}${ownedRare().length ? ` · ✨${ownedRare().length}` : ''}`)),
-    ...(onGrownUps && !isLocked() ? [onGrownUps] : []));
+    // Locked: the same spot holds a button that asks for the PIN, so there is always a way back to Grown-ups.
+    ...(onGrownUps ? [isLocked() ? unlockButton() : onGrownUps] : []));
 }
 
 export function renderWorld(root, world, { go, onHome, onPlay, grownUps }) {

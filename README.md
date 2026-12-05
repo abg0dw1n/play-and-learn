@@ -155,7 +155,9 @@ A game that needs its own screen can export `run(root, game, { onHome, onRestart
 ## Play lock
 Grown-ups corner → **Play lock** sets a 4-number PIN and locks the app: only home, the worlds, games, My World and Print & Color are reachable
 (no Grown-ups corner, worksheets or Sound Check), the back button/swipe stays inside the app, and Android Chrome goes full screen.
-Press and hold the small 🔒 (bottom-left) and enter the PIN to unlock. Three wrong PINs pause the pad for a minute.
-The PIN is stored only as a salted hash on that device. Forgot it? Clear this site's data in the browser settings (this also resets progress).
+To unlock, press and hold **🔒 Grown-ups (hold)** on the home screen (or the 🔒 badge in the bottom-left corner of any
+screen) and enter the PIN. Three wrong PINs pause the pad for a minute. The PIN is stored only as a salted hash on that
+device. **Forgot it?** Tap "Forgot PIN?" on the pad and answer a times-table question (6–9 × 6–9); that unlocks the app
+and clears the old PIN, so you choose a new one next time you lock. `tests/lock-e2e.mjs` checks all of this in a browser.
 It guards against wandering inside the app; for a hard lock on the whole phone use iPhone Guided Access or Android app pinning.
 Code: `js/core/lock.js`.

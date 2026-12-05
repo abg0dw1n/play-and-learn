@@ -617,7 +617,7 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 .lock-badge {
   position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 50;
   width: 44px; height: 44px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--bg-ink, #2b2d42) 25%, transparent);
-  background: color-mix(in srgb, var(--paper, #fff) 70%, transparent); font-size: 1.1rem; opacity: .55; overflow: hidden; -webkit-touch-callout: none;
+  background: var(--paper, #fff); font-size: 1.1rem; box-shadow: 0 3px 0 rgba(0,0,0,.15); overflow: hidden; -webkit-touch-callout: none;
 }
 .lock-badge::after { content: ''; position: absolute; inset: 0; background: rgba(77,150,255,.35); transform: scaleY(0); transform-origin: bottom; transition: transform 1.2s linear; }
 .lock-badge.holding::after { transform: scaleY(1); }
@@ -669,3 +669,10 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 /* Grown-ups: sync */
 .sync-box label { display: block; margin: 4px 0; }
 .sync-msg { font-weight: 700; margin: 6px 0; }
+
+/* Play lock: forgot PIN */
+.pin-forgot { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--soft-ink, #555); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.gate-q { font-size: 1.6rem; font-weight: 800; text-align: center; margin: 10px 0; }
+.gate-dialog input { display: block; width: 8ch; margin: 0 auto; font: inherit; font-size: 1.6rem; text-align: center; padding: 6px; border-radius: 12px; border: 2px solid #c9cde0; }
+.gate-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.gate-actions .pin-key { width: auto; padding: 0 22px; }
