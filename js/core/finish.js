@@ -25,7 +25,7 @@ export const rareLine = (r) => `Wow! A ${r.rarity} sticker! You got ${withArticl
     perfect: she got everything right (no wrong answers), which can unlock rare stickers.
     score / total: rounds right on the first try, out of how many (learning games). Below needToPass(total) the
     game ends with "Good practice!" and no rewards, so guessing until something works never earns a sticker. */
-export async function renderFinish(root, game, nav, { alive = () => true, title, say, perfect = false, score = null, total = 0 } = {}) {
+export async function renderFinish(root, game, nav, { alive = () => true, title, say, perfect = false, score = null, total = 0, againLabel = '🔁 Play again' } = {}) {
   const { onHome, onBack, onRestart, onStickers } = nav;
   const s = store.get();
   const scored = score != null && total > 0;
@@ -92,7 +92,7 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
     if (extra.treats && (store.get().hatched || []).length) stage.append(banner('🍎', `${extra.treats} ${extra.treats === 1 ? 'treat' : 'treats'} for your pets!`));
     if (extra.goalReached) { stage.append(banner(store.get().goal?.icon || '🎁', 'You reached your goal! Show a grown-up!')); lines.push('You reached your goal! Show a grown-up!'); }
     stage.append(el('div', { class: 'finish-actions' },
-      el('button', { class: 'big-btn again', onclick: onRestart }, '🔁 Play again'),
+      el('button', { class: 'big-btn again', onclick: onRestart }, againLabel),
       myWorldBtn,
       onBack && el('button', { class: 'big-btn home', onclick: onBack }, '🎮 More games'),
       el('button', { class: 'big-btn home', onclick: onHome }, '🏠 Home')));

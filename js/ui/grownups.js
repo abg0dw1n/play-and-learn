@@ -123,7 +123,7 @@ export function openGrownUps({ go, done }) {
   const levelItems = () => {
     const d = store.getDifficulty();
     return [
-      ...games.map((g) => el('li', {}, g.fun ? `${g.emoji} ${g.title}: played ${store.game(g.id).plays || 0}×`
+      ...games.map((g) => el('li', {}, g.fun ? `${g.emoji} ${g.title}: played ${store.game(g.id).plays || 0}×${store.game(g.id).stage ? `, up to stage ${store.game(g.id).stage}` : ''}`
         : `${g.emoji} ${g.title}: level ${Math.min(store.level(g.id, d), levelCap(g, d))} of ${levelCap(g, d)}, played ${store.game(g.id).plays || 0}×${store.game(g.id).of ? `, last game ${store.game(g.id).last}/${store.game(g.id).of} right first try` : ''}`)),
       ...summaryItems(),
       el('li', {}, `⭐ ${store.get().stars} stars, 🌈 ${ownedCommon().length} of ${STICKERS.length} stickers, ✨ ${ownedRare().length} of ${RARE.length} rare`),

@@ -138,6 +138,16 @@ My Worksheets. Tokens last 30 days and renew themselves while the device keeps s
 - The free Supabase project pauses after about a week with no requests; daily syncing keeps it awake. If it ever pauses,
   restore it in the Supabase dashboard; nothing is lost, and every device catches up on its next sync.
 
+## Balloon Pop stages
+Balloon Pop (`js/games/pop.js`) has **12 stages** that get harder every time (faster, more often, smaller, more balloons,
+more wobble; `node tests/pop.test.mjs` checks none ever gets easier and every goal is reachable). New things arrive along
+the way: ⭐ golden balloons worth 3 (stage 4), wobbly balloons (5), a giant balloon to tap 6 times (6), 💪 tough balloons
+that need two pops (7), 🌧️ rain clouds that cost 2 points if popped (8), then speedy, tiny, a balloon storm, and a grand
+finale with a 12-tap giant balloon. Each stage has a points goal; clearing it gives 1–3 stars (3 = everything popped and
+no rain clouds), the usual sticker reward and a "Next stage" button, and unlocks the next stage. Falling short says
+"So close! Try again" with no reward. Progress is saved in `games.pop.stage` / `games.pop.stars` and syncs (the furthest
+stage and best stars from any device). `tests/pop-e2e.mjs` plays through it in a browser.
+
 ## Difficulty
 Three modes chosen on the home screen: First Steps, Growing Strong (default), Super Star.
 Each game keeps a separate level for each mode, and goes up a level after 3 first-try right answers in a row,

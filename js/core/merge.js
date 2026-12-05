@@ -63,6 +63,9 @@ export function merge(base, local, remote) {
     const g = {};
     for (const k of keys(gr, gl)) {
       if (k === 'plays') g.plays = count(gb.plays, gl.plays, gr.plays, [0, 1e6]);
+      // Balloon Pop stages: the furthest stage reached and the best stars per stage, from either device.
+      else if (k === 'stage') g.stage = Math.max(num(gl.stage), num(gr.stage));
+      else if (k === 'stars') g.stars = Array.from({ length: Math.max(arr(gl.stars).length, arr(gr.stars).length) }, (_, i) => Math.max(num(arr(gl.stars)[i]), num(arr(gr.stars)[i])));
       else if (k === 'levels') {
         g.levels = {};
         for (const d of keys(gr.levels, gl.levels)) {
