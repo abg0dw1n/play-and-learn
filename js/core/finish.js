@@ -6,6 +6,7 @@ import { burst } from './confetti.js';
 import { speak } from './voice.js';
 import { awardSticker, awardRare, withArticle, owned } from './stickers.js';
 import { guide } from './guide.js';
+import { art } from '../ui/art.js';
 import { rollShiny, makeShiny, afterFinish } from '../world/progress.js';
 import { setLine, openGiftBox } from '../world/gift.js';
 
@@ -62,7 +63,7 @@ export async function renderFinish(root, game, nav, { alive = () => true, title,
     for (const r of rare) {
       stage.append(el('div', { class: `rare-sticker ${r.rarity}` },
         el('div', { class: 'rare-badge' }, r.rarity === 'legendary' ? '🌟 LEGENDARY STICKER!' : '✨ RARE STICKER!'),
-        el('div', { class: 'rare-emoji' }, r.emoji),
+        el('div', { class: 'rare-emoji' }, art(r.emoji) || r.emoji),
         el('div', { class: 'rare-name' }, r.name)));
     }
     stage.append(sticker
@@ -151,7 +152,7 @@ function flyToWorld(from, to) {
   if (!from || !to || !from.isConnected || typeof from.animate !== 'function') return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-  const fly = el('div', { class: 'flyer', style: { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, 'font-size': `${a.height * 0.7}px`, display: 'grid', 'place-items': 'center' } }, from.textContent);
+  const fly = el('div', { class: 'flyer', style: { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, 'font-size': `${a.height * 0.7}px`, display: 'grid', 'place-items': 'center' } }, from.querySelector('.art')?.cloneNode(true) || from.textContent);
   document.body.append(fly);
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
   const anim = fly.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(.7)`, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) scale(.15)`, opacity: 0.9 }], { duration: 1100, easing: 'ease-in' });

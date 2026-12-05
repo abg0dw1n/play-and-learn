@@ -44,6 +44,56 @@ const PICTURES = {
     <g stroke-width="2.5">${star(100, 22, 10)}${star(20, 28, 7, '#ff9ec7')}</g>`,
 };
 
+// Rare and legendary stickers, keyed by their emoji (the key the rest of the app already uses).
+const thick = (d, color, w = 6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 6}"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+const feather = (deg, c) => `<g transform="rotate(${deg} 60 100)"><ellipse cx="60" cy="46" rx="12" ry="32" fill="${c}"/><ellipse cx="60" cy="32" rx="6.5" ry="8" fill="#5aa2ff" stroke-width="2.5"/><circle cx="60" cy="32" r="2.5" fill="#ffd93d" stroke="none"/></g>`;
+const STICKERS = {
+  '💎': `<path d="M32 22 H88 L108 48 L60 104 L12 48 Z" fill="#6fd3ff"/>
+    <path d="M32 22 H60 L44 48 H12 Z" fill="#c4f0ff" stroke="none"/><path d="M76 48 L60 104 L108 48 Z" fill="#3fb0ec" stroke="none"/>
+    <path d="M32 22 H88 L108 48 L60 104 L12 48 Z M12 48 H108 M32 22 L44 48 L60 22 L76 48 L88 22 M44 48 L60 104 L76 48" fill="none"/>${star(104, 16, 9)}${star(16, 20, 7, '#ff9ec7')}`,
+  '🥇': `<path d="M36 8 H58 L68 46 L48 54 Z" fill="#ff5a4f"/><path d="M84 8 H62 L52 46 L72 54 Z" fill="#5aa2ff"/>
+    <circle cx="60" cy="76" r="32" fill="#ffd93d"/><circle cx="60" cy="76" r="22" fill="#ffc107" stroke-width="3"/>${star(60, 76, 14, '#fff3b0')}`,
+  '🧩': `<path d="M20 38 H46 C42 26 50 14 60 14 C70 14 78 26 74 38 H98 V60 C110 56 118 64 118 74 C118 84 110 92 98 88 V108 H20 Z" fill="#9b7bff"/>
+    <path d="M30 50 V98" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>${star(64, 74, 12, '#fff3b0')}`,
+  '🦸': `<path d="M60 8 L106 22 V58 C106 84 84 102 60 114 C36 102 14 84 14 58 V22 Z" fill="#ff5a4f"/>
+    <path d="M60 18 L96 29 V58 C96 78 80 92 60 102 C40 92 24 78 24 58 V29 Z" fill="#ff8a7a" stroke="none"/>${star(60, 58, 28)}`,
+  '🔥': `<path d="M60 8 C64 32 94 44 94 76 C94 98 78 112 60 112 C42 112 26 98 26 76 C26 58 38 50 42 36 C48 46 52 50 56 50 C52 34 54 20 60 8 Z" fill="#ff7a1a"/>
+    <path d="M60 54 C62 66 78 72 78 86 C78 98 70 104 60 104 C50 104 42 98 42 86 C42 72 56 68 60 54 Z" fill="#ffd93d"/>`,
+  '🐦': `<circle cx="24" cy="24" r="13" fill="#ffb020"/><path d="M52 40 Q48 24 58 26 M60 38 Q62 20 72 26" fill="none"/>
+    <ellipse cx="56" cy="68" rx="36" ry="32" fill="#ffd93d"/><path d="M88 62 L110 69 L88 77 Z" fill="#ff9f1a"/>
+    <path d="M30 70 Q44 62 54 76 Q42 92 28 82 Z" fill="#ffb020"/><circle cx="72" cy="58" r="5.5" fill="${INK}" stroke="none"/><circle cx="78" cy="68" r="4" fill="#ff9ec7" stroke="none"/>
+    <path d="M48 98 V110 M64 98 V110" fill="none"/>`,
+  '🎓': `<path d="M30 62 V86 C30 100 90 100 90 86 V62 L60 76 Z" fill="#3b46b3"/><path d="M60 22 L112 46 L60 70 L8 46 Z" fill="#4b5bd6"/>
+    <path d="M104 50 V84" fill="none"/><circle cx="104" cy="90" r="7" fill="#ffd93d"/><circle cx="60" cy="46" r="5" fill="#ffd93d" stroke-width="3"/>`,
+  '🦉': `<path d="M30 42 L26 16 L52 32 Z M90 42 L94 16 L68 32 Z" fill="#cf9f5f"/><ellipse cx="60" cy="68" rx="36" ry="40" fill="#cf9f5f"/>
+    <ellipse cx="60" cy="86" rx="20" ry="20" fill="#f2ddb6" stroke="none"/><circle cx="43" cy="56" r="16" fill="#fff"/><circle cx="77" cy="56" r="16" fill="#fff"/>
+    <circle cx="45" cy="58" r="7" fill="${INK}" stroke="none"/><circle cx="75" cy="58" r="7" fill="${INK}" stroke="none"/><path d="M53 68 H67 L60 82 Z" fill="#ff9f1a"/><path d="M46 108 V114 M74 108 V114" fill="none"/>`,
+  '🧠': `<path d="M60 26 C54 10 28 12 26 34 C10 38 8 62 22 66 C16 84 34 98 48 90 C52 104 68 104 72 90 C86 98 104 84 98 66 C112 62 110 38 94 34 C92 12 66 10 60 26 Z" fill="#ff9ec7"/>
+    <path d="M60 28 V92 M38 44 Q48 48 44 58 M82 44 Q72 48 76 58 M34 70 Q46 72 50 82 M86 70 Q74 72 70 82" fill="none" stroke-width="3"/>`,
+  '🎯': `<circle cx="54" cy="66" r="46" fill="#ff5a4f"/><circle cx="54" cy="66" r="33" fill="#fff"/><circle cx="54" cy="66" r="21" fill="#ff5a4f"/><circle cx="54" cy="66" r="9" fill="#fff"/>
+    <path d="M56 64 L100 20" fill="none" stroke-width="6"/><path d="M96 24 L98 8 L112 22 Z" fill="#ffd93d"/>`,
+  '🏆': `${thick('M32 26 H16 C14 48 24 54 38 56', '#ffd93d')}${thick('M88 26 H104 C106 48 96 54 82 56', '#ffd93d')}
+    <path d="M30 14 H90 V46 C90 70 76 82 60 82 C44 82 30 70 30 46 Z" fill="#ffd93d"/><path d="M54 82 H66 V96 H54 Z" fill="#ffc107"/><rect x="36" y="96" width="48" height="14" rx="5" fill="#ff9f1a"/>${star(60, 44, 14, '#fff3b0')}`,
+  '🎪': `<path d="M60 14 L108 54 H12 Z" fill="#ff5a4f"/><path d="M60 14 L38 54 H56 Z M60 14 L64 54 H82 Z" fill="#fff" stroke="none"/><path d="M60 14 L108 54 H12 Z" fill="none"/>
+    <path d="M20 54 H100 V102 H20 Z" fill="#ffd93d"/><path d="M46 102 V78 Q60 64 74 78 V102 Z" fill="#7a2e6e"/><path d="M60 14 V3 L74 8 L60 12" fill="#5aa2ff"/>`,
+  '🐉': `<path d="M26 66 L4 44 L10 72 L2 84 L28 82 Z M94 66 L116 44 L110 72 L118 84 L92 82 Z" fill="#9b7bff"/>
+    <path d="M52 38 L60 20 L68 38" fill="#ffd93d"/><path d="M36 46 L28 18 L52 38 Z M84 46 L92 18 L68 38 Z" fill="#ffd93d"/>
+    <ellipse cx="60" cy="68" rx="36" ry="34" fill="#5fd38d"/><ellipse cx="60" cy="84" rx="20" ry="13" fill="#bdf3d4"/>
+    <circle cx="53" cy="79" r="2.4" fill="${INK}" stroke="none"/><circle cx="67" cy="79" r="2.4" fill="${INK}" stroke="none"/>
+    <path d="M50 88 Q60 96 70 88" fill="none" stroke-width="3"/><path d="M56 91 L58 96 L60 92 M62 92 L64 96 L66 90" fill="#fff" stroke-width="2"/>
+    <circle cx="45" cy="60" r="6" fill="${INK}" stroke="none"/><circle cx="75" cy="60" r="6" fill="${INK}" stroke="none"/><circle cx="47" cy="58" r="2" fill="#fff" stroke="none"/><circle cx="77" cy="58" r="2" fill="#fff" stroke="none"/>
+    <circle cx="32" cy="76" r="5" fill="#ff9ec7" stroke="none"/><circle cx="88" cy="76" r="5" fill="#ff9ec7" stroke="none"/>`,
+  '🌠': `<path d="M54 70 C38 78 20 92 4 112 C30 108 54 100 70 84 Z" fill="#ffb020"/><path d="M56 76 C44 84 32 94 22 104 C40 100 54 94 64 86 Z" fill="#ffd93d" stroke="none"/>${star(72, 50, 38)}${star(104, 104, 8, '#ff9ec7')}`,
+  '🪐': `<circle cx="60" cy="60" r="32" fill="#9b7bff"/><circle cx="48" cy="48" r="6" fill="#b69cff" stroke="none"/><circle cx="72" cy="72" r="8" fill="#8363f0" stroke="none"/>
+    <g transform="rotate(-22 60 60)"><ellipse cx="60" cy="60" rx="54" ry="15" fill="none" stroke="${INK}" stroke-width="13"/><ellipse cx="60" cy="60" rx="54" ry="15" fill="none" stroke="#ffd93d" stroke-width="6"/></g>${star(14, 20, 7)}${star(106, 100, 6, '#ff9ec7')}`,
+  '🧞': `${thick('M60 46 C34 38 84 26 56 8', '#bfe9ff', 7)}${thick('M98 66 Q120 62 114 84 Q110 94 94 88', '#ffd93d', 6)}
+    <path d="M16 68 Q22 96 60 96 Q98 96 104 68 Z" fill="#ffd93d"/><path d="M16 68 Q2 60 4 46 Q14 54 28 60" fill="#ffd93d"/><path d="M42 68 Q60 46 78 68 Z" fill="#ffc107"/><circle cx="60" cy="48" r="5" fill="#ffd93d"/><path d="M44 96 H76 L80 108 H40 Z" fill="#ffc107"/>${star(100, 22, 9)}`,
+  '🦚': `${feather(-62, '#3fb7a6')}${feather(-31, '#5fd38d')}${feather(0, '#3fb7a6')}${feather(31, '#5fd38d')}${feather(62, '#3fb7a6')}
+    <ellipse cx="60" cy="98" rx="17" ry="14" fill="#5aa2ff"/><circle cx="60" cy="82" r="11" fill="#3a7bd5"/><path d="M60 69 V62 M54 71 L50 65 M66 71 L70 65" fill="none" stroke-width="3"/>
+    <circle cx="56" cy="81" r="2.2" fill="${INK}" stroke="none"/><circle cx="64" cy="81" r="2.2" fill="${INK}" stroke="none"/><path d="M57 87 L60 92 L63 87 Z" fill="#ffd93d" stroke-width="2.5"/>`,
+};
+Object.assign(PICTURES, STICKERS);
+
 export const hasArt = (id) => id in PICTURES;
 
 /** A picture for `id`, or null. Decorative: the button around it carries the label. */

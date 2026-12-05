@@ -739,3 +739,7 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 .tile-emoji > .art { width: clamp(5.4rem, 23vw, 7.6rem); height: clamp(5.4rem, 23vw, 7.6rem); }
 @media (min-width: 800px) { .tile-emoji > .art { width: 10rem; height: 10rem; } }
 .worlds .world-tile .tile-emoji:has(> .art) { height: auto; margin-bottom: 4px; }
+
+.rare-emoji > .art { width: 132px; height: 132px; }
+.rare-emoji:has(> .art) { font-size: 0; }
+.sticker.rare > .art, .sticker.legendary > .art { width: 74%; height: 74%; margin: auto; }
