@@ -9,11 +9,12 @@ import { store } from '../core/store.js';
 import { speak, soundToggle } from '../core/voice.js';
 import { sfx } from '../core/sfx.js';
 import { burstAt } from '../core/confetti.js';
-import { guide } from '../core/guide.js';
 import { owned, ownedCommon, ownedRare, STICKERS, RARE } from '../core/stickers.js';
 import { RARE_EMOJIS, rarityOf } from '../core/rare.js';
-import { SCENES, unlockedScenes, decorName } from '../world/data.js';
+import { SCENES, sceneById, unlockedScenes, decorName } from '../world/data.js';
 import { buildScene } from '../world/scene.js';
+import { livesIn, homesOf } from '../world/habitats.js';
+import { buildMap } from './world-map.js';
 import { openGiftBox } from '../world/gift.js';
 import { SECRETS, POWERS, isLegendaryCreature, findSecret, foundSecrets, powersOwned, treasuresOwned, eggState } from '../world/secrets.js';
 import { celebrateSecrets } from '../world/celebrate.js';
@@ -48,6 +49,8 @@ export function renderMyWorld(root, opts) {
   let live = null; // the running scene
   let newest = st().newest || null;
   if (newest) store.set({ newest: null });
+  // A brand-new friend: Pip takes her to where it lives.
+  if (newest && !livesIn(newest, sceneId)) sceneId = open.find((s) => homesOf(newest).includes(s.id))?.id || sceneId;
 
   root.innerHTML = '';
   root.className = 'screen stickers';
@@ -69,6 +72,7 @@ export function renderMyWorld(root, opts) {
     ...(st().hatched || []).map((e) => ({ emoji: e, name: NAMES[e] || e, rarity: isLegendaryCreature(e) ? 'legendary' : null, scale: stageScale(e) })),
     ...treasuresOwned().map((t) => ({ emoji: t.emoji, name: t.name })),
   ];
+  const sceneItems = () => itemList().filter((i) => livesIn(i.emoji, sceneId));
   if (newest && !itemList().some((i) => i.emoji === newest)) newest = null;
 
   const rerender = () => { live?.stop(); renderMyWorld(root, opts); };
@@ -86,18 +90,19 @@ export function renderMyWorld(root, opts) {
   // ---- the World tab ----
   const bubble = el('p', { class: 'bubble' }, '');
   const say = (t) => { bubble.textContent = t; };
-  const worldRow = el('div', { class: 'world-row' });
+  const worldRow = el('div', { class: 'world-row' }, bubble);
   const sceneHost = el('div', { class: 'scene-host' });
-  const toolsHost = el('div', { class: 'world-tools' });
-  const placesHost = el('div', { class: 'places' });
-  const editBar = el('div', { class: 'world-tools' });
-  const trayHost = el('div');
-  const magicHost = el('div');
+  const toolsHost = el('div', { class: 'world-tools main-tools' });
+  const mapHost = el('div', { class: 'map-host' });
+  const editBar = el('div', { class: 'world-tools sel-bar' });
+  const drawerHost = el('div', { class: 'drawer-host' });
+  let drawer = null; // 'decorate' | 'magic' | null: the one panel that is open under the scene
+  let map = null;
 
   const mountScene = () => {
     live?.stop();
     live = buildScene({
-      items: itemList(), layout: () => st().world.items, sceneId, newest,
+      items: sceneItems(), layout: () => st().world.items, sceneId, newest,
       onTap: (it) => { speak(it.name); say(it.name); },
       onMove: (e, pos) => saveItem(e, pos),
       onSelect: () => drawEdit(),
@@ -118,7 +123,9 @@ export function renderMyWorld(root, opts) {
         return false;
       },
     });
-    sceneHost.replaceChildren(live.node);
+    live.node.classList.add('arriving');
+    const here = sceneItems().length;
+    sceneHost.replaceChildren(live.node, ...(here ? [] : [el('p', { class: 'scene-empty' }, total ? `Nobody lives in the ${sceneById(sceneId).name} yet. Find new friends to move in!` : 'Finish a game to find your first friend!')]));
   };
 
   const visit = (id) => {
@@ -129,23 +136,24 @@ export function renderMyWorld(root, opts) {
   };
 
   const drawPlaces = () => {
-    placesHost.replaceChildren(...SCENES.map((s) => {
-      const isOpen = total >= s.at;
-      const b = el('button', { class: `place-btn${s.id === sceneId ? ' on' : ''}${isOpen ? '' : ' locked'}`, 'aria-label': isOpen ? s.name : `${s.name}, locked` },
-        isOpen ? (art(s.icon) || s.icon) : '🔒', el('small', {}, isOpen ? s.name : `${s.at} stickers`));
-      b.addEventListener('click', () => {
-        if (!isOpen) { sfx.tap(); speak('Keep finding stickers to open this place!'); return; }
-        sceneId = s.id; sfx.tap(); store.set({ world: { ...st().world, scene: s.id } });
-        drawPlaces(); mountScene(); speak(s.name);
-        visit(s.id);
-      });
-      return b;
-    }));
+    const residents = Object.fromEntries(SCENES.map((sc) => [sc.id, itemList().filter((i) => livesIn(i.emoji, sc.id)).length]));
+    map = buildMap({
+      sceneId, total, residents, character: st().character,
+      onGo: (s, isOpen) => {
+        if (!isOpen) { sfx.tap(); speak('Keep finding stickers to open this place!'); say(`Find ${s.at - total} more stickers to open the ${s.name}!`); return; }
+        if (s.id === sceneId) { sfx.tap(); speak(s.name); return; }
+        sceneId = s.id; sfx.tap(); map.go(s.id);
+        store.set({ world: { ...st().world, scene: s.id } });
+        live?.stop(); live = null; sceneHost.classList.add('leaving');
+        setTimeout(() => { if (!root.isConnected) return; sceneHost.classList.remove('leaving'); mountScene(); drawEdit(); speak(s.name); say(`Welcome to the ${s.name}!`); visit(s.id); }, 520);
+      },
+    });
+    mapHost.replaceChildren(map.node);
   };
 
-  const drawMagic = () => {
+  const magicPanel = () => {
     const mine = powersOwned(owned()).map((p) => p.id);
-    magicHost.replaceChildren(el('div', { class: 'panel' }, el('h3', {}, `🪄 Magic  ${mine.length} / ${POWERS.length}`),
+    return el('div', { class: 'panel drawer' }, el('h3', {}, `🪄 Magic  ${mine.length} / ${POWERS.length}`),
       el('div', { class: 'magic-row' }, POWERS.map((p) => {
         const has = mine.includes(p.id);
         const b = el('button', { class: `magic-btn${has ? '' : ' locked'}`, 'aria-label': has ? p.name : 'Locked magic' }, has ? p.emoji : '🔒');
@@ -155,7 +163,27 @@ export function renderMyWorld(root, opts) {
           sceneHost.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
         return b;
-      }))));
+      })));
+  };
+
+  // The Decorate drawer: tidy up, and the friends she put away.
+  const decoratePanel = () => {
+    const reset = el('button', { class: 'tool-btn', 'aria-label': 'Tidy up my world' }, '🧹', el('small', {}, 'Tidy up'));
+    reset.addEventListener('click', () => { sfx.tap(); store.set({ world: { ...st().world, items: {} } }); mountScene(); drawEdit(); speak('All tidy!'); say('All tidy!'); });
+    const away = Object.entries(st().world.items).filter(([, v]) => v.away).map(([e]) => e).filter((e) => itemList().some((i) => i.emoji === e));
+    return el('div', { class: 'panel drawer' }, el('h3', {}, '🎨 Decorate'),
+      el('p', { class: 'world-hint' }, '👆 Drag a friend to move it. Tap it to make it bigger, smaller or flip it.'),
+      el('div', { class: 'world-tools' }, reset),
+      ...(away.length ? [el('p', { class: 'tray-title' }, '📦 Put away. Tap to bring back!'), el('div', { class: 'tray' }, away.map((e) => {
+        const c = el('button', { class: 'sticker', 'aria-label': `Bring back ${NAMES[e] || e}` }, art(e) || e);
+        c.addEventListener('click', () => { saveItem(e, { away: false, x: undefined, y: undefined }); sfx.yes(); mountScene(); drawEdit(); speak(NAMES[e] || e); });
+        return c;
+      }))] : []));
+  };
+
+  const drawDrawer = () => {
+    drawerHost.replaceChildren(...(drawer === 'decorate' ? [decoratePanel()] : drawer === 'magic' ? [magicPanel()] : []));
+    drawTools();
   };
 
   const drawTools = () => {
@@ -163,29 +191,31 @@ export function renderMyWorld(root, opts) {
     const gift = el('button', { class: `tool-btn gift-btn${gifts ? ' has' : ''}`, 'aria-label': `Gift boxes: ${gifts}`, disabled: gifts ? null : true }, '🎁', el('small', {}, gifts ? `${gifts} to open` : 'none yet'));
     // A gift can add a sticker, a decoration or a new place, so redraw the whole page afterwards.
     gift.addEventListener('click', () => openGiftBox({ onClose: rerender }));
+    const toggle = (id, icon, label) => {
+      const b = el('button', { class: `tool-btn${drawer === id ? ' on' : ''}`, 'aria-label': label, 'aria-expanded': drawer === id ? 'true' : 'false' }, icon, el('small', {}, label));
+      b.addEventListener('click', () => { sfx.tap(); drawer = drawer === id ? null : id; drawDrawer(); if (drawer) drawerHost.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+      return b;
+    };
     const print = onPrint && el('button', { class: 'tool-btn', 'aria-label': 'Print my world poster', onclick: onPrint }, '🖨️', el('small', {}, 'Poster'));
-    const reset = el('button', { class: 'tool-btn', 'aria-label': 'Tidy up my world' }, '🧹', el('small', {}, 'Tidy up'));
-    reset.addEventListener('click', () => { sfx.tap(); store.set({ world: { ...st().world, items: {} } }); mountScene(); drawEdit(); speak('All tidy!'); say('All tidy!'); });
-    toolsHost.replaceChildren(...[gift, reset, print].filter(Boolean));
+    toolsHost.replaceChildren(...[toggle('decorate', '🎨', 'Decorate'), toggle('magic', '🪄', 'Magic'), gift, print].filter(Boolean));
   };
 
+  // The little bar that appears under the scene while a friend is picked.
   const drawEdit = () => {
     const sel = live?.selected;
     const cur = (sel && st().world.items[sel]) || {};
     editBar.replaceChildren();
-    const btn = (label, aria, fn) => { const b = el('button', { class: 'tool-btn', 'aria-label': aria, disabled: sel ? null : true }, label); b.addEventListener('click', () => { sfx.tap(); fn(); }); return b; };
-    const resize = (f) => () => { saveItem(sel, { s: Math.max(0.5, Math.min(2.5, +((cur.s || 1) * f).toFixed(2))) }); live.refresh(sel); drawEdit(); };
-    if (!sel) { editBar.append(el('p', { class: 'world-hint' }, '👆 Drag a friend to move it. Tap it for more!')); } else editBar.append(
-      btn('➕', 'Bigger', resize(1.25)), btn('➖', 'Smaller', resize(0.8)),
-      btn('↔️', 'Flip', () => { saveItem(sel, { f: !cur.f }); live.refresh(sel); drawEdit(); }),
-      btn('📦', 'Put away', () => { saveItem(sel, { away: true }); mountScene(); drawEdit(); }),
-      el('p', { class: 'bubble' }, NAMES[sel] || sel));
-    const away = Object.entries(st().world.items).filter(([, v]) => v.away).map(([e]) => e).filter((e) => itemList().some((i) => i.emoji === e));
-    trayHost.replaceChildren(...(away.length ? [el('p', { class: 'tray-title' }, '📦 Put away. Tap to bring back!'), el('div', { class: 'tray' }, away.map((e) => {
-      const c = el('button', { class: 'sticker', 'aria-label': `Bring back ${NAMES[e] || e}` }, art(e) || e);
-      c.addEventListener('click', () => { saveItem(e, { away: false, x: undefined, y: undefined }); sfx.yes(); mountScene(); drawEdit(); speak(NAMES[e] || e); });
-      return c;
-    }))] : []));
+    editBar.hidden = !sel;
+    if (sel) {
+      const btn = (label, aria, fn) => { const b = el('button', { class: 'tool-btn', 'aria-label': aria }, label); b.addEventListener('click', () => { sfx.tap(); fn(); }); return b; };
+      const resize = (f) => () => { saveItem(sel, { s: Math.max(0.5, Math.min(2.5, +((cur.s || 1) * f).toFixed(2))) }); live.refresh(sel); drawEdit(); };
+      editBar.append(
+        btn('➕', 'Bigger', resize(1.25)), btn('➖', 'Smaller', resize(0.8)),
+        btn('↔️', 'Flip', () => { saveItem(sel, { f: !cur.f }); live.refresh(sel); drawEdit(); }),
+        btn('📦', 'Put away', () => { saveItem(sel, { away: true }); mountScene(); drawEdit(); }),
+        el('p', { class: 'bubble' }, NAMES[sel] || sel));
+    }
+    if (drawer === 'decorate') drawerHost.replaceChildren(decoratePanel());
   };
 
   const commons = ownedCommon().length;
@@ -193,11 +223,10 @@ export function renderMyWorld(root, opts) {
   let arrived = false; // the arrival and time-of-day moments happen once, the first time the World tab shows
 
   const drawWorld = () => {
-    worldRow.replaceChildren(guide(have.length ? 'happy' : 'think', 90, 'world-pip', st().character), bubble);
-    pane.replaceChildren(worldRow, placesHost, sceneHost, editBar, trayHost, toolsHost, magicHost);
+    pane.replaceChildren(worldRow, mapHost, sceneHost, editBar, toolsHost, drawerHost);
     say(commons === STICKERS.length && rares === RARE.length ? 'You found them all! 🎉'
       : have.length ? 'Look how your world is growing! Tap your friends.' : 'Finish a game to put the first friend in your world!');
-    drawPlaces(); mountScene(); drawTools(); drawEdit(); drawMagic();
+    drawPlaces(); mountScene(); drawTools(); drawEdit();
     if (arrived) return;
     arrived = true;
 

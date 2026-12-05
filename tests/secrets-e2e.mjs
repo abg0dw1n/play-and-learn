@@ -22,6 +22,7 @@ await shot('pets-egg');
 
 // World tab: magic and the sun secret.
 await tab('World'); await page.waitForSelector('.scene');
+await page.click('.tool-btn[aria-label="Magic"]'); // magic lives in its own drawer
 ok((await page.$$('.magic-btn:not(.locked)')).length === 1, 'dragon sticker unlocked one magic');
 await page.click('.magic-btn:not(.locked)'); await page.waitForTimeout(300);
 ok(await page.$('.fx-fly'), 'dragon flies across');
@@ -39,7 +40,7 @@ await tab('Pets');
 ok(await page.$('.wear-btn[data-hat="shades"]'), 'sunglasses in the wardrobe');
 await page.click('.wear-btn[data-hat="shades"]');
 await tab('World');
-ok(await page.$eval('.world-pip', (g) => g.dataset.hat === '🕶️'), 'Pip wears sunglasses');
+ok(await page.$eval('.map-pip .guide', (g) => g.dataset.hat === '🕶️'), 'Pip wears sunglasses');
 
 // The hatching ceremony: five taps.
 await tab('Pets');

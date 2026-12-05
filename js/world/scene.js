@@ -19,7 +19,30 @@ const hash = (str, salt) => {
 export const defaultSpot = (emoji) => (SKY.has(emoji)
   ? { x: 30 + hash(emoji, 1) * 40, y: 6 + hash(emoji, 2) * 32 }
   : { x: 6 + hash(emoji, 3) * 88, y: 54 + hash(emoji, 4) * 38 });
-export const baseSize = (emoji, y) => (SKY.has(emoji) ? 9 : 7.5 + ((y - 52) / 40) * 6);
+export const baseSize = (emoji, y) => (SKY.has(emoji) ? 10 : 9 + ((y - 52) / 40) * 6);
+
+/** Starting spots that spread out: each friend, in the order she got them, takes the roomiest of a few steady
+    candidate spots, so nothing piles up in one corner. Friends she has already moved keep her spot. */
+export function spreadSpots(emojis, saved = {}) {
+  const spots = new Map();
+  const taken = [];
+  for (const e of emojis) if (saved[e]?.x != null && saved[e]?.y != null) taken.push({ x: saved[e].x, y: saved[e].y });
+  const far = (c) => taken.reduce((m, t) => Math.min(m, Math.hypot((c.x - t.x) * 0.85, c.y - t.y)), 999);
+  for (const e of emojis) {
+    if (saved[e]?.x != null && saved[e]?.y != null) { spots.set(e, { x: saved[e].x, y: saved[e].y }); continue; }
+    let best = null;
+    for (let k = 0; k < 14; k++) {
+      const c = SKY.has(e)
+        ? { x: 30 + hash(e, 10 + k) * 40, y: 6 + hash(e, 30 + k) * 34 }
+        : { x: 10 + hash(e, 50 + k) * 80, y: 56 + hash(e, 70 + k) * 34 };
+      const f = far(c);
+      if (!best || f > best.f) best = { ...c, f };
+    }
+    taken.push(best);
+    spots.set(e, { x: Math.round(best.x * 10) / 10, y: Math.round(best.y * 10) / 10 });
+  }
+  return spots;
+}
 
 /** items: [{ emoji, name, shiny, rarity, scale? }]. layout(): the saved { emoji: { x, y, s, f, away } }, read fresh each time
     so a friend stays where she dropped it. Tap = react, drag = move.
@@ -30,9 +53,10 @@ export function buildScene({ items, layout, sceneId, newest = null, onTap, onMov
   let selected = null;
   const timers = [];
 
+  const spots = spreadSpots(items.map((i) => i.emoji), layout());
   const place = (it, node) => {
     const saved = layout()[it.emoji] || {};
-    const d = defaultSpot(it.emoji);
+    const d = spots.get(it.emoji) || defaultSpot(it.emoji);
     const x = saved.x ?? d.x, y = saved.y ?? d.y, s = (saved.s ?? 1) * (it.scale ?? 1); // it.scale: a pet's size for its age
     node.style.left = `${x}%`; node.style.top = `${y}%`;
     node.style.fontSize = `${baseSize(it.emoji, y) * s}cqw`;

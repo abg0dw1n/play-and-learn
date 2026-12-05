@@ -54,9 +54,9 @@ const withA = (n) => `${/^[aeiou]/.test(n) ? 'an' : 'a'} ${n}`;
 export function hatchCeremony({ golden, hatch, onDone }) {
   overlay((card, close) => {
     card.classList.add('hatch-card');
-    const art = el('span', { class: 'egg-art' });
-    art.innerHTML = eggSvg({ golden, cracks: 4 });
-    const egg = el('button', { class: 'hatch-egg', 'aria-label': 'Tap the egg to help it hatch' }, art);
+    const eggArt = el('span', { class: 'egg-art' });
+    eggArt.innerHTML = eggSvg({ golden, cracks: 4 });
+    const egg = el('button', { class: 'hatch-egg', 'aria-label': 'Tap the egg to help it hatch' }, eggArt);
     const glow = el('div', { class: 'hatch-glow' });
     const stage = el('div', { class: 'hatch-stage' }, glow, egg);
     const title = el('div', { class: 'secret-badge' }, golden ? '🌟 A GOLDEN EGG! 🌟' : '🥚 TAP TO HATCH! 🥚');
@@ -96,7 +96,7 @@ export function hatchCeremony({ golden, hatch, onDone }) {
       if (done) return;
       taps++;
       egg.classList.remove('hit'); void egg.offsetWidth; egg.classList.add('hit');
-      setCracks(art, 4 + taps);
+      setCracks(eggArt, 4 + taps);
       stage.style.setProperty('--glow', (taps / HATCH_TAPS).toFixed(2));
       dots.children[taps - 1]?.classList.add('on');
       sfx.critter(taps < HATCH_TAPS ? 'crack' : 'hatch');

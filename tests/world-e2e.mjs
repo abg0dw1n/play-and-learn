@@ -54,6 +54,7 @@ ok(await page.$eval(`.scene-item[data-emoji="${mk}"]`, (n) => n.style.left) === 
 await page.click(`.scene-item[data-emoji="${mk}"]`, { force: true }); // tap to pick it
 await page.click('.tool-btn[aria-label="Bigger"]');
 await page.click('.tool-btn[aria-label="Put away"]');
+await page.click('.tool-btn[aria-label="Decorate"]'); // the tray lives in the Decorate drawer
 ok((await page.$$('.tray .sticker')).length === 1, 'put away goes to tray');
 await page.click('.tray .sticker');
 ok((await page.$$('.tray .sticker')).length === 0, 'tray item brought back');
@@ -62,10 +63,10 @@ await page.screenshot({ path: process.argv[2] + '/edit.png' });
 // reload keeps layout
 await page.reload(); await page.waitForSelector('.scene');
 // places
-await page.click('.place-btn >> nth=1'); // beach needs 6; she has 8 now
-await page.waitForTimeout(300);
+await page.click('.island-beach'); // beach needs 6; she has 8 now
+await page.waitForTimeout(900);
 ok(await page.$eval('.scene', (s) => s.classList.contains('scene-beach')), 'beach opens');
-await page.click('.place-btn >> nth=3');
+await page.click('.island-snow');
 ok(await page.$eval('.scene', (s) => s.classList.contains('scene-beach')), 'locked snow stays locked');
 console.log('errors:', errs);
 await b.close(); process.exit(bad || errs.length ? 1 : 0);

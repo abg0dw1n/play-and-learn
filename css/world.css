@@ -353,3 +353,41 @@
 .scene-item .emo:has(> .art) { line-height: 0; }
 .place-btn > .art { width: 1.15em; height: 1.15em; margin: 0 auto 2px; }
 .sticker > .art { max-width: 100%; }
+
+/* ===== My World map: islands, Pip hopping between them, drawers ===== */
+.world-pane { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+.world-row { margin: 4px 0 6px; }
+.world-row .bubble { flex: 1; text-align: center; }
+.world-row .bubble::before { display: none; }
+.map-host { max-width: 760px; margin: 0 auto 8px; }
+.map-wrap { position: relative; aspect-ratio: 2.1 / 1; border-radius: 26px; background: linear-gradient(180deg, #b9e8ff 0%, #e9f8ff 70%, #d6f5c8 100%); box-shadow: 0 6px 0 rgba(0,0,0,.12); overflow: hidden; }
+.map-path { position: absolute; inset: 0; width: 100%; height: 100%; }
+.island { position: absolute; translate: -50% -50%; display: grid; justify-items: center; gap: 2px; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: var(--ink, #3a2a5e); z-index: 2; }
+.island .isle { display: grid; place-items: center; width: clamp(46px, 14vw, 78px); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.14), inset 0 -5px 0 rgba(0,0,0,.05); font-size: clamp(1.4rem, 6vw, 2.2rem); transition: transform .2s; }
+.island .isle > .art { width: 68%; height: 68%; }
+.island small { font-size: clamp(.62rem, 2.6vw, .8rem); font-weight: 800; background: rgba(255,255,255,.85); border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+.island.on .isle { background: #ffd93d; transform: scale(1.1); box-shadow: 0 5px 0 rgba(0,0,0,.14), 0 0 0 4px #fff; }
+.island.locked { opacity: .7; }
+.island.locked .isle { filter: grayscale(.6); }
+.island:focus-visible .isle { outline: 3px solid #5a3fd0; outline-offset: 3px; }
+.isle-count { position: absolute; right: -4px; top: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #ff6f91; color: #fff; font: 800 .72rem/20px inherit; font-style: normal; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.map-pip { position: absolute; translate: -50% -118%; z-index: 3; pointer-events: none; transition: left .55s cubic-bezier(.4,.1,.3,1), top .55s cubic-bezier(.4,.1,.3,1); }
+.map-pip .guide { width: clamp(30px, 9vw, 48px) !important; height: auto !important; filter: drop-shadow(0 3px 0 rgba(0,0,0,.15)); }
+.map-pip.hopping .guide { animation: map-hop .55s ease-in-out; }
+@keyframes map-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-60%) rotate(-8deg); } }
+.scene-host { transition: opacity .25s, transform .25s; position: relative; }
+.scene-host.leaving { opacity: 0; transform: scale(.97); }
+.scene.arriving { animation: scene-in .45s ease-out both; }
+@keyframes scene-in { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+.scene-empty { position: absolute; left: 12%; right: 12%; top: 38%; margin: 0; padding: 12px 16px; border-radius: 20px; background: rgba(255,255,255,.88); text-align: center; font-weight: 800; pointer-events: none; z-index: 5; }
+.sel-bar { margin: 8px 0; }
+.sel-bar[hidden] { display: none; }
+.drawer { margin: 8px 0; }
+.drawer h3 { margin: 0 0 8px; text-align: center; }
+.drawer .world-hint { text-align: center; margin: 4px 0 8px; }
+@media (min-width: 900px) {
+  .map-host, .scene { max-width: 860px; }
+  .scene { aspect-ratio: 16 / 10; }
+}
+@media (min-width: 700px) { .map-wrap { aspect-ratio: 4.2 / 1; }  .island .isle { width: 64px; } }
+@media (prefers-reduced-motion: reduce) { .map-pip, .scene-host, .scene.arriving { transition: none; animation: none; } .map-pip.hopping .guide { animation: none; } }
