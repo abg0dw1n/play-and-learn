@@ -1,5 +1,6 @@
 // The living scene: friends that move on their own, react (and make sounds) when tapped, follow the time of day,
 // get rained on and then see a rainbow, and can be dragged around in decorate mode.
+import { art } from '../ui/art.js';
 import { el, pick } from '../core/util.js';
 import { guide } from '../core/guide.js';
 import { speak } from '../core/voice.js';
@@ -41,7 +42,7 @@ export function buildScene({ items, layout, sceneId, newest = null, onTap, onMov
 
   const makeItem = (it) => {
     const beh = behaviorOf(it.emoji);
-    const emo = el('span', { class: `emo idle-${beh.idle}`, style: { 'animation-delay': `${-(hash(it.emoji, 9) * 4).toFixed(2)}s` } }, it.emoji);
+    const emo = el('span', { class: `emo idle-${beh.idle}`, style: { 'animation-delay': `${-(hash(it.emoji, 9) * 4).toFixed(2)}s` } }, art(it.emoji) || it.emoji);
     const node = el('button', { class: `scene-item${it.shiny ? ' shiny' : ''}${it.rarity ? ` ${it.rarity}` : ''}${it.emoji === newest ? ' newest' : ''}`, 'aria-label': it.name, 'data-emoji': it.emoji }, emo);
     place(it, node);
     nodes.set(it.emoji, node);

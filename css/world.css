@@ -347,3 +347,9 @@
 .pet-s0 > .art { width: 3.6rem; height: 3.6rem; } .pet-s1 > .art { width: 5rem; height: 5rem; } .pet-s2 > .art { width: 6.4rem; height: 6.4rem; }
 .sil-emo:has(> .art) { font-size: 0; } .sil-emo > .art { width: 2.8rem; height: 2.8rem; filter: brightness(0) opacity(.3); }
 .secret-icon:has(> .art) { font-size: 0; } .secret-icon > .art { width: 7rem; height: 7rem; }
+
+/* Pictures inside the scene and the places row */
+.scene-item .emo > .art { width: 1.15em; height: 1.15em; display: block; }
+.scene-item .emo:has(> .art) { line-height: 0; }
+.place-btn > .art { width: 1.15em; height: 1.15em; margin: 0 auto 2px; }
+.sticker > .art { max-width: 100%; }

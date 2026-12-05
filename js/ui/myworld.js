@@ -3,6 +3,7 @@
 //   🐾 Pets   the magic egg, her pets that grow up, Pip's closet            (world-pets.js)
 //   📖 Book   the Wonder Book: stickers, rare finds, secrets                (world-book.js)
 //   🎁 Today  gift boxes, the daily hunt, the goal, the trail               (world-today.js)
+import { art } from './art.js';
 import { el } from '../core/util.js';
 import { store } from '../core/store.js';
 import { speak, soundToggle } from '../core/voice.js';
@@ -131,7 +132,7 @@ export function renderMyWorld(root, opts) {
     placesHost.replaceChildren(...SCENES.map((s) => {
       const isOpen = total >= s.at;
       const b = el('button', { class: `place-btn${s.id === sceneId ? ' on' : ''}${isOpen ? '' : ' locked'}`, 'aria-label': isOpen ? s.name : `${s.name}, locked` },
-        isOpen ? s.icon : '🔒', el('small', {}, isOpen ? s.name : `${s.at} stickers`));
+        isOpen ? (art(s.icon) || s.icon) : '🔒', el('small', {}, isOpen ? s.name : `${s.at} stickers`));
       b.addEventListener('click', () => {
         if (!isOpen) { sfx.tap(); speak('Keep finding stickers to open this place!'); return; }
         sceneId = s.id; sfx.tap(); store.set({ world: { ...st().world, scene: s.id } });
@@ -181,7 +182,7 @@ export function renderMyWorld(root, opts) {
       el('p', { class: 'bubble' }, NAMES[sel] || sel));
     const away = Object.entries(st().world.items).filter(([, v]) => v.away).map(([e]) => e).filter((e) => itemList().some((i) => i.emoji === e));
     trayHost.replaceChildren(...(away.length ? [el('p', { class: 'tray-title' }, '📦 Put away. Tap to bring back!'), el('div', { class: 'tray' }, away.map((e) => {
-      const c = el('button', { class: 'sticker', 'aria-label': `Bring back ${NAMES[e] || e}` }, e);
+      const c = el('button', { class: 'sticker', 'aria-label': `Bring back ${NAMES[e] || e}` }, art(e) || e);
       c.addEventListener('click', () => { saveItem(e, { away: false, x: undefined, y: undefined }); sfx.yes(); mountScene(); drawEdit(); speak(NAMES[e] || e); });
       return c;
     }))] : []));
