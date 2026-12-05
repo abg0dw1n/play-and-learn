@@ -334,3 +334,10 @@
 @keyframes grow-up { from { transform: scale(var(--from, .7)); } 55% { transform: scale(calc(var(--to, 1) * 1.25)); } to { transform: scale(var(--to, 1)); } }
 .hatch-tag { display: inline-block; margin: 6px 0 12px; padding: 8px 16px; border-radius: 16px; background: rgba(255,255,255,.2); color: #fff; font-weight: 700; font-size: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .egg-btn.ready, .hatch-egg.hit, .tab-dot, .shard, .float-heart { animation: none !important; } }
+
+
+/* Places: one row that slides sideways, so the scene gets the room */
+.places { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 4px 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.places::-webkit-scrollbar { display: none; }
+.place-btn { flex: none; min-width: 64px; min-height: 64px; font-size: 1.7rem; scroll-snap-align: start; }
+@media (min-width: 560px) { .places { justify-content: center; } }

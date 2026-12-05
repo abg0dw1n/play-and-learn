@@ -1,3 +1,6 @@
+@font-face { font-family: 'Fredoka'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/fredoka-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/fredoka-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/fredoka-latin-700-normal.woff2') format('woff2'); }
 :root {
   color-scheme: light;
   --ink: #2b2d42;
@@ -711,3 +714,20 @@ body.locked { overscroll-behavior: none; -webkit-user-select: none; user-select:
 @keyframes zap { 20%, 60% { transform: translateX(-6px) rotate(-6deg); } 40%, 80% { transform: translateX(6px) rotate(6deg); } }
 .pop-float { position: fixed; z-index: 960; pointer-events: none; transform: translate(-50%, -50%); font-size: 1.8rem; font-weight: 800; color: #2b9a4a; text-shadow: 0 2px 0 #fff; animation: float-up .9s ease-out forwards; }
 .pop-float.minus { color: #d64545; }
+
+
+/* ---- Design pass: calmer sound pill, steadier tiles, compact places, tidy desktop ---- */
+.sound-btn.wide.off { animation: none; background: rgba(255,255,255,.85); border-color: rgba(0,0,0,.12); color: var(--soft-ink); font-weight: 600; padding: 6px 12px; font-size: .9rem; }
+.world-tile { justify-content: flex-start; }
+.world-tile .tile-emoji { display: grid; place-items: center; height: clamp(4.4rem, 17vw, 6.4rem); }
+.worlds .world-tile { padding-top: 26px; }
+@media (min-width: 800px) {
+  .world-tile .tile-emoji { height: 8.6rem; }
+}
+/* Wide screens: a centred 2 x 2 board instead of a stretched row of four */
+@media (min-width: 800px) and (orientation: landscape) {
+  .home .worlds, .screen.home .worlds { grid-template-columns: repeat(2, 1fr); max-width: 720px; margin-left: auto; margin-right: auto; }
+  .home .world-tile, .screen.home .world-tile { min-height: 240px; }
+}
+/* Keyboard users (parents trying it on a computer) can see where they are */
+:focus-visible { outline: 4px solid #4d96ff; outline-offset: 3px; border-radius: 12px; }

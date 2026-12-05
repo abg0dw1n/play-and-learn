@@ -25,7 +25,7 @@ The live site is plain static files: **no dependencies, no build step, nothing f
 - Verified OK: no secrets in the repo or git history; private storage bucket with file-type and size limits; row security on every table;
   signed URLs expire in 1 hour; stored values are never injected as HTML; tokens are HMAC-signed and expire; CORS allows only this site.
 - Known and accepted: the passcode hash uses 100k PBKDF2 rounds; tokens last 30 days and the Lock button only clears the local copy
-  (changing the passcode signs out every device); Google Fonts is loaded from Google, so a visitor's IP reaches Google.
+  (changing the passcode signs out every device); the Fredoka font is self-hosted in `fonts/`, so no visitor data goes to Google.
 
 **2026-11-29 code audit** (whole repo: client, worksheet service, tests, lint, dead code, docs).
 - Fixed: the lint config checked no files (now checks all 61); the worksheet API now refuses oversized bodies before it parses them
