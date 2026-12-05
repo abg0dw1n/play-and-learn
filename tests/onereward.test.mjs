@@ -19,11 +19,11 @@ ok(first.length === 1, `one rare sticker in one finish (${first.map((r) => r.nam
 ok(store.get().stickers.length === 2, 'only one sticker was added to her book');
 const queued = store.get().rareQueue || [];
 ok(queued.length >= 1, `the other rare sticker waits (${queued})`);
-let guard = 0, seen = [first[0].emoji];
+let seen = [first[0].emoji];
 for (let i = 0; i < 6 && (store.get().rareQueue || []).length; i++) {
   const more = await awardRare({ id: 'pop' }, { perfect: false, difficulty: 1 });
   ok(more.length <= 1, 'the next finish gives at most one');
-  seen.push(...more.map((r) => r.emoji)); guard++;
+  seen.push(...more.map((r) => r.emoji));
 }
 ok(new Set(seen).size === seen.length && (store.get().rareQueue || []).length === 0, 'the queue drains, nothing lost or doubled');
 ok(['💎', '🎯'].every((e) => store.get().stickers.includes(e)), 'diamond and bullseye both end up in her book');
