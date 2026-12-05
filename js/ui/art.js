@@ -232,15 +232,51 @@ const THINGS = {
 Object.assign(PICTURES, THINGS);
 PICTURES['🌈'] = PICTURES.myworld;
 
+// Pets that hatch from the magic egg (also keyed by emoji). A grown-up pet gets sparkles when drawn with { stage: 2 }.
+const PETS = {
+  '🐣': `<path d="M60 18 Q56 6 48 8 M60 18 Q66 4 74 8" fill="none" stroke-width="4"/><circle cx="60" cy="56" r="38" fill="#ffe14d"/><path d="M52 62 H68 L60 74 Z" fill="#ff9f1a"/>${eye(46, 52, 5.5)}${eye(74, 52, 5.5)}${cheek(36, 64, 5, '#ff9a52')}${cheek(84, 64, 5, '#ff9a52')}
+    <path d="M18 84 L30 76 L40 88 L50 76 L60 88 L70 76 L80 88 L90 76 L102 84 Q98 114 60 114 Q22 114 18 84 Z" fill="#fff"/>`,
+  '🦔': `${[-80, -64, -48, -32, -16, 0, 16, 32, 48, 64, 80].map((r) => `<path d="M60 12 L70 40 H50 Z" fill="#6b4423" transform="rotate(${r} 60 74)"/>`).join('')}<ellipse cx="60" cy="72" rx="46" ry="36" fill="#8c5c33"/><path d="M28 62 Q60 20 92 62 Q92 100 60 104 Q28 100 28 62 Z" fill="#f8d9b0"/>
+    ${eye(46, 66)}${eye(74, 66)}<ellipse cx="60" cy="82" rx="6" ry="4.5" fill="${INK}"/>${smile(60, 90, 6)}${cheek(38, 82, 5)}${cheek(82, 82, 5)}<circle cx="30" cy="44" r="9" fill="#8c5c33"/><circle cx="90" cy="44" r="9" fill="#8c5c33"/>`,
+  '🦦': `<circle cx="28" cy="38" r="10" fill="#8f5d30"/><circle cx="92" cy="38" r="10" fill="#8f5d30"/><circle cx="60" cy="64" r="38" fill="#a8703a"/><ellipse cx="60" cy="80" rx="22" ry="17" fill="#f2d9b3"/><ellipse cx="60" cy="72" rx="8" ry="6" fill="${INK}"/>
+    ${eye(44, 56)}${eye(76, 56)}${smile(60, 86, 6)}<path d="M30 80 H44 M32 88 L44 84 M90 80 H76 M88 88 L76 84" fill="none" stroke-width="2.5"/>`,
+  '🐹': `<circle cx="30" cy="36" r="12" fill="#ffc477"/><circle cx="90" cy="36" r="12" fill="#ffc477"/><circle cx="30" cy="36" r="6" fill="#ffb3d1" stroke="none"/><circle cx="90" cy="36" r="6" fill="#ffb3d1" stroke="none"/>
+    <ellipse cx="60" cy="70" rx="48" ry="38" fill="#ffc477"/><path d="M36 48 Q60 36 84 48 Q70 60 60 58 Q50 60 36 48 Z" fill="#fff" stroke="none"/><ellipse cx="60" cy="84" rx="22" ry="16" fill="#fff3e0" stroke-width="3"/>
+    ${eye(44, 62)}${eye(76, 62)}<path d="M55 74 H65 L60 80 Z" fill="#ff7a9a" stroke-width="2.5"/><path d="M54 88 V96 H66 V88" fill="#fff" stroke-width="2.5"/>${cheek(28, 80, 7)}${cheek(92, 80, 7)}`,
+  '🦥': `<ellipse cx="60" cy="66" rx="44" ry="38" fill="#c8a77a"/><path d="M26 56 Q40 44 52 62 Q40 76 28 70 Z M94 56 Q80 44 68 62 Q80 76 92 70 Z" fill="#7a5a3a"/><circle cx="42" cy="62" r="5" fill="${INK}" stroke="none"/><circle cx="78" cy="62" r="5" fill="${INK}" stroke="none"/>
+    <circle cx="43" cy="60" r="1.8" fill="#fff" stroke="none"/><circle cx="79" cy="60" r="1.8" fill="#fff" stroke="none"/><ellipse cx="60" cy="76" rx="7" ry="5" fill="${INK}"/>${smile(60, 84, 9)}<path d="M30 112 Q60 96 90 112" fill="none" stroke="#7a5a3a" stroke-width="5"/>`,
+  '🦜': `<path d="M44 26 Q40 6 54 10 Q56 0 62 10 Q72 4 72 22 Z" fill="#ff5a4f"/><circle cx="60" cy="54" r="34" fill="#4cc97a"/><path d="M92 58 Q112 70 100 100 Q84 84 84 66 Z" fill="#5aa2ff"/>
+    <circle cx="46" cy="46" r="11" fill="#fff"/>${eye(48, 47, 5.5)}<path d="M62 50 Q94 48 88 78 Q70 74 60 62 Z" fill="#ffb020"/><path d="M66 70 Q76 72 84 68" fill="none" stroke-width="2.5"/>${cheek(40, 66, 5, '#ff9a52')}`,
+  '🦢': `<ellipse cx="54" cy="94" rx="42" ry="20" fill="#f1f6ff"/><path d="M68 84 Q96 82 100 62" fill="none" stroke="none"/>${thick('M70 84 C96 84 98 50 78 44 C62 38 70 24 80 24', '#fff', 11)}
+    <circle cx="82" cy="24" r="13" fill="#fff"/><path d="M92 20 L110 26 L92 32 Z" fill="#ffa526"/><path d="M76 20 Q82 16 90 20" fill="none" stroke-width="2.5"/>${eye(82, 22, 3.5)}<path d="M24 92 Q40 80 62 90 Q46 104 24 92 Z" fill="#eef3ff" stroke-width="3"/>`,
+  '🦭': `<circle cx="60" cy="66" r="40" fill="#9db2c9"/><ellipse cx="60" cy="80" rx="26" ry="19" fill="#e3edf7"/><ellipse cx="60" cy="72" rx="9" ry="6.5" fill="${INK}"/>${eye(44, 56, 6.5)}${eye(76, 56, 6.5)}${smile(60, 86, 7)}
+    <path d="M26 80 H42 M28 90 L42 85 M94 80 H78 M92 90 L78 85" fill="none" stroke-width="2.5"/><path d="M14 90 Q4 108 24 108 Z M106 90 Q116 108 96 108 Z" fill="#9db2c9"/>${cheek(34, 70, 4)}${cheek(86, 70, 4)}`,
+  '🐿️': `<circle cx="34" cy="34" r="11" fill="#d9985a"/><circle cx="86" cy="34" r="11" fill="#d9985a"/><ellipse cx="60" cy="68" rx="42" ry="36" fill="#d9985a"/><path d="M60 34 V52 M46 38 L50 52 M74 38 L70 52" fill="none" stroke="${INK}" stroke-width="4"/>
+    <ellipse cx="60" cy="82" rx="24" ry="17" fill="#fff0d4"/>${eye(44, 62)}${eye(76, 62)}<ellipse cx="60" cy="74" rx="6" ry="4.5" fill="${INK}"/><path d="M55 88 V98 H65 V88" fill="#fff" stroke-width="2.5"/>${cheek(30, 82, 6)}${cheek(90, 82, 6)}`,
+  '🦘': `<ellipse cx="38" cy="22" rx="10" ry="22" fill="#d9a066" transform="rotate(-12 38 22)"/><ellipse cx="82" cy="22" rx="10" ry="22" fill="#d9a066" transform="rotate(12 82 22)"/>
+    <ellipse cx="38" cy="22" rx="4.5" ry="15" fill="#ffb3d1" stroke="none" transform="rotate(-12 38 22)"/><ellipse cx="82" cy="22" rx="4.5" ry="15" fill="#ffb3d1" stroke="none" transform="rotate(12 82 22)"/>
+    <ellipse cx="60" cy="70" rx="34" ry="38" fill="#d9a066"/><ellipse cx="60" cy="86" rx="18" ry="15" fill="#f7dfbd"/><ellipse cx="60" cy="78" rx="7" ry="5" fill="${INK}"/>${eye(46, 62)}${eye(74, 62)}${smile(60, 92, 6)}${cheek(34, 80, 5)}${cheek(86, 80, 5)}`,
+  '🦕': `<ellipse cx="44" cy="92" rx="36" ry="20" fill="#7fd98a"/><path d="M10 98 Q0 108 4 112 Q22 108 26 98 Z" fill="#7fd98a"/><path d="M32 108 V116 H44 V108 M62 108 V116 H74 V108" fill="#7fd98a"/>
+    ${thick('M58 84 C84 80 84 44 78 28', '#7fd98a', 13)}<circle cx="82" cy="22" r="15" fill="#7fd98a"/>${eye(88, 20, 4.5)}${smile(86, 30, 5)}${cheek(76, 28, 3.5)}<g fill="#4cb85c" stroke="none"><circle cx="30" cy="84" r="5"/><circle cx="50" cy="80" r="5"/><circle cx="44" cy="98" r="5"/></g>`,
+  '🧜‍♀️': `<path d="M42 36 Q36 12 60 12 Q84 12 78 36 Q84 66 70 74 L50 74 Q36 66 42 36 Z" fill="#ff9a52"/><path d="M46 70 H74 Q80 94 62 102 Q44 94 46 70 Z" fill="#3fb7a6"/><path d="M62 98 L38 118 L62 110 L86 118 Z" fill="#5fd38d"/>
+    <circle cx="60" cy="40" r="17" fill="#fde0c4"/>${eye(54, 40, 3.5)}${eye(66, 40, 3.5)}${smile(60, 47, 4)}${cheek(48, 46, 3.5)}${cheek(72, 46, 3.5)}<path d="M44 62 Q60 70 76 62 L74 74 H46 Z" fill="#ff9ec7"/>`,
+  '🧚': `<ellipse cx="26" cy="56" rx="20" ry="30" fill="#bfe9ff" transform="rotate(-20 26 56)"/><ellipse cx="94" cy="56" rx="20" ry="30" fill="#bfe9ff" transform="rotate(20 94 56)"/>
+    <path d="M60 60 L36 104 H84 Z" fill="#ff9ec7"/><path d="M50 104 V114 M70 104 V114" fill="none"/><circle cx="60" cy="40" r="19" fill="#fde0c4"/><path d="M40 40 Q38 16 60 16 Q82 16 80 40 Q70 28 60 28 Q50 28 40 40 Z" fill="#ffd93d"/><circle cx="60" cy="12" r="8" fill="#ffd93d"/>
+    ${eye(53, 42, 3.5)}${eye(67, 42, 3.5)}${smile(60, 50, 4)}${cheek(47, 48, 3.5)}${cheek(73, 48, 3.5)}<path d="M84 70 L106 40" fill="none"/>${star(106, 34, 11)}`,
+};
+PETS['🐲'] = PICTURES['🐉'].replace(/#5fd38d/g, '#ff9a52').replace(/#bdf3d4/g, '#ffe3c2');
+Object.assign(PICTURES, PETS);
+const SPARKLES = `<g stroke="${INK}" stroke-width="2.5">${star(14, 22, 9)}${star(108, 16, 8, '#ff9ec7')}${star(112, 100, 7)}</g>`;
+
 export const hasArt = (id) => id in PICTURES;
 
 /** A picture for `id`, or null. Decorative: the button around it carries the label. */
-export function art(id) {
+export function art(id, { stage } = {}) {
   const body = PICTURES[id];
   if (!body) return null;
   const span = document.createElement('span');
   span.className = `art art-${id}`;
   span.setAttribute('aria-hidden', 'true');
-  span.innerHTML = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+  span.innerHTML = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${body}${stage === 2 ? SPARKLES : ''}</svg>`;
   return span;
 }

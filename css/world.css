@@ -341,3 +341,9 @@
 .places::-webkit-scrollbar { display: none; }
 .place-btn { flex: none; min-width: 64px; min-height: 64px; font-size: 1.7rem; scroll-snap-align: start; }
 @media (min-width: 560px) { .places { justify-content: center; } }
+
+/* Pets drawn as pictures (js/ui/art.js): the size still follows the growth stage */
+.pet-emo:has(> .art) { font-size: 0; }
+.pet-s0 > .art { width: 3.6rem; height: 3.6rem; } .pet-s1 > .art { width: 5rem; height: 5rem; } .pet-s2 > .art { width: 6.4rem; height: 6.4rem; }
+.sil-emo:has(> .art) { font-size: 0; } .sil-emo > .art { width: 2.8rem; height: 2.8rem; filter: brightness(0) opacity(.3); }
+.secret-icon:has(> .art) { font-size: 0; } .secret-icon > .art { width: 7rem; height: 7rem; }

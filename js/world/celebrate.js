@@ -1,5 +1,6 @@
 // Big full-screen moments: a secret found, an egg hatching, a pet growing up.
 import { el } from '../core/util.js';
+import { art } from '../ui/art.js';
 import { sfx } from '../core/sfx.js';
 import { speak } from '../core/voice.js';
 import { burst } from '../core/confetti.js';
@@ -66,7 +67,7 @@ export function hatchCeremony({ golden, hatch, onDone }) {
     let taps = 0;
     let done = false;
     const reveal = (c) => {
-      stage.replaceChildren(el('div', { class: 'secret-icon hatch-pet', style: { '--to': STAGES[0].scale } }, c.emoji));
+      stage.replaceChildren(el('div', { class: 'secret-icon hatch-pet', style: { '--to': STAGES[0].scale } }, art(c.emoji) || c.emoji));
       dots.remove();
       title.textContent = c.golden ? '🌟 LEGENDARY FRIEND! 🌟' : '🐣 IT HATCHED! 🐣';
       card.append(
@@ -110,7 +111,7 @@ export function celebrateGrow(pet, onDone) {
     const grown = pet.stage === 2;
     card.append(
       el('div', { class: 'secret-badge' }, grown ? '👑 ALL GROWN UP! 👑' : '⬆️ IT GREW! ⬆️'),
-      el('div', { class: 'secret-icon grow-up', style: { '--from': STAGES[pet.stage - 1].scale, '--to': STAGES[pet.stage].scale } }, pet.emoji),
+      el('div', { class: 'secret-icon grow-up', style: { '--from': STAGES[pet.stage - 1].scale, '--to': STAGES[pet.stage].scale } }, art(pet.emoji, { stage: pet.stage }) || pet.emoji),
       el('div', { class: 'secret-name' }, pet.name),
       el('div', { class: 'hatch-tag' }, grown ? '🎁 It will find you a gift every day!' : 'Keep going! It can still grow more!'),
       el('div', {}, el('button', { class: 'big-btn again', onclick: close }, '💛 Yay!')));

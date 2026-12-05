@@ -1,6 +1,7 @@
 // The Pets tab of My World: the magic egg nursery, her pets (feed them, play with them, watch them grow up),
 // creatures still waiting to hatch, and Pip's closet.
 import { el } from '../core/util.js';
+import { art as draw } from './art.js';
 import { store } from '../core/store.js';
 import { speak } from '../core/voice.js';
 import { sfx } from '../core/sfx.js';
@@ -63,7 +64,7 @@ export function renderPets(host, { refresh }) {
 
   // ---- pets ----
   const petCard = (p) => {
-    const emo = el('span', { class: `pet-emo pet-s${p.stage}` }, p.emoji);
+    const emo = el('span', { class: `pet-emo pet-s${p.stage}` }, draw(p.emoji, { stage: p.stage }) || p.emoji);
     const face = el('button', { class: 'pet-face', 'aria-label': `${p.name}, ${p.stageName}` }, emo);
     const beh = behaviorOf(p.emoji);
     face.addEventListener('click', () => { react(emo, beh.tap); sfx.critter(beh.sound); floatUp(face); speak(p.name); });
@@ -113,7 +114,7 @@ export function renderPets(host, { refresh }) {
       waiting.length ? el('h3', { class: 'pet-wait-title' }, 'Still to hatch') : null,
       waiting.length ? el('div', { class: 'pet-silhouettes' }, waiting.map((c) => {
         const legend = LEGENDARY_HATCHLINGS.some((l) => l.emoji === c.emoji);
-        const b = el('button', { class: `silhouette${legend ? ' legendary' : ''}`, 'aria-label': legend ? 'A legendary friend, not hatched yet' : 'A friend not hatched yet' }, el('span', { class: 'sil-emo' }, c.emoji));
+        const b = el('button', { class: `silhouette${legend ? ' legendary' : ''}`, 'aria-label': legend ? 'A legendary friend, not hatched yet' : 'A friend not hatched yet' }, el('span', { class: 'sil-emo' }, draw(c.emoji) || c.emoji));
         b.addEventListener('click', () => {
           sfx.tap();
           const t = legend ? 'A legendary friend! It hatches from a golden egg.' : 'A new friend is waiting in the magic egg!';
