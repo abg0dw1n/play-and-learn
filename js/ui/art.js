@@ -289,6 +289,34 @@ const DECOR_ART = {
   '🍭': `<path d="M60 70 V114" fill="none" stroke-width="6"/><circle cx="60" cy="44" r="36" fill="#ff9ec7"/><path d="M60 44 m0 -26 a26 26 0 0 1 0 52 a16 16 0 0 1 0 -32 a8 8 0 0 1 0 16" fill="none" stroke="#fff" stroke-width="7"/><circle cx="60" cy="44" r="36" fill="none"/>`,
 };
 Object.assign(PICTURES, DECOR_ART);
+
+// Print & Color tiles, keyed 'print-<sheet id>'. The practice pages reuse the matching game picture.
+const PRINT_ART = {
+  'print-p-math': PICTURES.addsub, 'print-p-compare': PICTURES.compare, 'print-p-sight': PICTURES.sight,
+  'print-p-spell': PICTURES.spell, 'print-p-match': PICTURES.read, 'print-p-weight': PICTURES.weight,
+  // Color by Number: a paint palette with numbered dabs.
+  'print-number': `<path d="M60 14 C28 14 10 36 12 62 C14 90 40 106 64 104 C76 103 74 92 68 88 C62 83 66 74 78 74 H92 C104 74 110 66 108 54 C104 30 86 14 60 14 Z" fill="#fff3d6"/>
+    <circle cx="36" cy="48" r="9" fill="#ff6fa5"/><circle cx="58" cy="34" r="9" fill="#ffd93d"/><circle cx="82" cy="40" r="9" fill="#4cc97a"/><circle cx="34" cy="76" r="9" fill="#5aa2ff"/>
+    <text x="36" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">1</text><text x="58" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">2</text><text x="82" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">3</text><text x="34" y="81" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">4</text>`,
+  // Color by Word: a crayon and a word.
+  'print-word': `<g transform="rotate(-35 60 60)"><rect x="40" y="10" width="40" height="78" rx="6" fill="#ff6fa5"/><path d="M40 34 H80 M40 62 H80" fill="none"/><path d="M40 88 L60 112 L80 88 Z" fill="#ffd0e3"/><path d="M54 100 L60 112 L66 100 Z" fill="#ff6fa5"/></g>
+    <rect x="62" y="16" width="52" height="26" rx="9" fill="#fff"/><text x="88" y="35" text-anchor="middle" font-size="17" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">red</text>`,
+  // Color by Sum: a big plus sign with a sparkle.
+  'print-sum': `<rect x="14" y="14" width="92" height="92" rx="24" fill="#fff"/><path d="M60 34 V86 M34 60 H86" fill="none" stroke="#4cc97a" stroke-width="16" stroke-linecap="round"/><path d="M60 34 V86 M34 60 H86" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>${star(98, 24, 11)}`,
+  // Mazes: a little mouse at the end of a path, with cheese.
+  'print-maze': `<rect x="12" y="12" width="96" height="96" rx="14" fill="#fff"/><path d="M12 36 H70 M42 60 H108 M12 84 H72 M42 36 V60 M72 60 V84" fill="none" stroke-width="5" stroke-linecap="round"/>
+    <path d="M78 74 L104 94 V100 H78 Z" fill="#ffd93d"/><circle cx="90" cy="92" r="2.5" fill="#f0b400" stroke="none"/><circle cx="98" cy="96" r="2" fill="#f0b400" stroke="none"/>
+    <circle cx="22" cy="24" r="8" fill="#c9c3dc"/><circle cx="14" cy="16" r="5" fill="#ffc2dd"/><circle cx="30" cy="16" r="5" fill="#ffc2dd"/>${eye(20, 23, 2.4)}${eye(26, 23, 2.4)}`,
+  // Word Search: a magnifying glass over letters.
+  'print-words': `<rect x="10" y="12" width="76" height="76" rx="12" fill="#fff"/>
+    <text x="26" y="40" font-size="20" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">C A</text><text x="26" y="66" font-size="20" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">T O</text>
+    <circle cx="74" cy="70" r="24" fill="#d9f2ff" fill-opacity=".85"/><path d="M92 88 L110 108" stroke-width="11" stroke-linecap="round"/><path d="M92 88 L110 108" stroke="#ff9f43" stroke-width="5" stroke-linecap="round"/>`,
+  // Dot to Dot: numbered dots joined into a star.
+  'print-dots': `<path d="M60 12 L74 48 L112 50 L82 74 L92 110 L60 90 L28 110 L38 74 L8 50 L46 48 Z" fill="#fff3a8" fill-opacity=".7" stroke-dasharray="6 7"/>
+    <circle cx="60" cy="12" r="8" fill="#ff6fa5"/><circle cx="112" cy="50" r="8" fill="#5aa2ff"/><circle cx="92" cy="110" r="8" fill="#4cc97a"/><circle cx="28" cy="110" r="8" fill="#ffb020"/><circle cx="8" cy="50" r="8" fill="#b47cff"/>
+    <text x="60" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">1</text><text x="112" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">2</text><text x="92" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">3</text><text x="28" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">4</text><text x="8" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}" stroke="none" style="font-family:inherit">5</text>`,
+};
+Object.assign(PICTURES, PRINT_ART);
 PICTURES['🏖️'] = PICTURES['⛱️'];
 
 export const hasArt = (id) => id in PICTURES;

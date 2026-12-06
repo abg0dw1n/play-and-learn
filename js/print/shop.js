@@ -1,6 +1,7 @@
 // "Print & Color": printable fun sheets (and the colour-by sheets can be coloured right on the screen too).
 import { WORLD_SHEETS } from './world.js';
 import { el } from '../core/util.js';
+import { art } from '../ui/art.js';
 import { store } from '../core/store.js';
 import { sfx } from '../core/sfx.js';
 import { soundToggle } from '../core/voice.js';
@@ -56,7 +57,7 @@ export function renderPrintShop(root, { onHome }) {
 
   const grid = (list, color) => el('section', { class: 'tiles pr-ui' }, list.map((s) =>
     el('button', { class: 'tile', style: { '--accent': color }, onclick: () => { sfx.tap(); show(s); } },
-      el('span', { class: 'tile-emoji' }, s.emoji),
+      el('span', { class: 'tile-emoji' }, art(`print-${s.id}`) || art(s.emoji) || s.emoji),
       el('span', { class: 'tile-title' }, s.title),
       el('span', { class: 'tile-blurb' }, s.blurb))));
 
