@@ -2,7 +2,7 @@
 // beak or horn, standing in a little scene that fits. Picture area: 650 x 800.
 import { coloringPage } from './draw.js';
 import { CHARACTERS } from '../core/guide.js';
-import { P, L, C, E, B, RR, T, mirrorPts, SL, happyFace, star, heart, cloud, sun, flower, tulip, butterfly, hills, tree, birds } from './soft.js';
+import { P, L, C, E, B, RR, T, mirrorPts, happyFace, star, heart, cloud, sun, flower, tulip, butterfly, hills, tree, birds } from './soft.js';
 
 const CX = 325;
 const m = (pts) => mirrorPts(pts, CX);
