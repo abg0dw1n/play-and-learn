@@ -1,82 +1,136 @@
-// Coloring pages of Pip's friends: the same drawings as in the app, turned into outlines, standing in a little scene.
-import { CHARACTERS, guideSvg } from '../core/guide.js';
+// Coloring pages of Pip's friends, drawn in the soft, happy style (soft.js): a round, waving Pip with its own ears, snout,
+// beak or horn, standing in a little scene that fits. Picture area: 650 x 800.
+import { coloringPage } from './draw.js';
+import { CHARACTERS } from '../core/guide.js';
+import { P, L, C, E, B, RR, T, mirrorPts, SL, happyFace, star, heart, cloud, sun, flower, tulip, butterfly, hills, tree, birds } from './soft.js';
 
-const W = 750, H = 1000, INK = '#2b2d42';
-const FONT = "Fredoka, 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif";
-const region = `class="region" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+const CX = 325;
+const m = (pts) => mirrorPts(pts, CX);
+const both = (pts, fn) => fn(pts) + fn(m(pts));
+const darkOval = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#2b2d42"/>`;
 
-/** The character's drawing with every colored part made white and outlined (eyes and mouth stay dark). */
-function outlineCharacter(id, pose) {
-  const keepDark = /^(#3a2a5e|#7a2c4d|#2b2b2b|#3a3a44)$/i;
-  let svg = guideSvg(pose, id).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-  svg = svg.replace(/ opacity="[^"]*"/g, '').replace(/ style="[^"]*"/g, '')
-    .replace('<g fill="#ffd23f" stroke="#f0a800" stroke-width="1.5"', `<g class="region" fill="#fff" stroke="${INK}" stroke-width="2.5"`); // sparkles
-  svg = svg.replace(/<(ellipse|circle|path|rect|polygon)([^>]*?) fill="([^"]+)"([^>]*?)\/>/g, (m, tag, a, fill, b) => {
-    if (fill === 'none') return m;
-    if (keepDark.test(fill) || (fill === '#fff' && /r="2\.7"|r="2\.5"/.test(a + b))) return `<${tag}${a} fill="${fill === '#2b2b2b' ? '#fff' : fill}"${b}${fill === '#2b2b2b' ? ` class="region" stroke="${INK}" stroke-width="3"` : ''}/>`;
-    const clean = (a + b).replace(/ stroke(-width|-linejoin)?="[^"]*"/g, '');
-    return `<${tag}${clean} ${region}/>`;
-  });
-  return svg;
+// ---- the extra bits behind the body or head ("back") and on top of the face ("front") for each friend ----
+const FEATURES = {
+  bunny: {
+    nose: true,
+    back: () => C(440, 668, 24, 3.4) + [-1, 1].map((k) => E(CX + k * 58, 168, 32, 98, k * 8, 3.8) + E(CX + k * 58, 176, 15, 68, k * 8, 2.4)).join(''),
+    front: () => both([[262, 338], [214, 330]], ([a, b]) => L(`M${a[0]} ${a[1]} L${b[0]} ${b[1]} M${a[0]} ${a[1] + 14} L${b[0] - 4} ${b[1] + 24}`, 2.2)),
+  },
+  fox: {
+    nose: true,
+    back: () => T([[410, 660], [495, 668], [556, 604], [548, 514]], 46, 84, 3.8) + B([[528, 508], [548, 470], [572, 508], [556, 540]], 3)
+      + both([[224, 262], [196, 150], [292, 222]], (p) => B(p, 3.8) + B(p.map(([x, y]) => [x + (CX - x) * 0.05 + (x < CX ? 12 : -12), y + 26]).slice(0, 3), 2.4)),
+    front: () => both([[214, 352], [164, 368], [206, 398], [250, 384]], (p) => B(p, 3)) + both([[300, 300], [325, 262], [350, 300]], () => '') ,
+  },
+  panda: {
+    nose: true,
+    back: () => both([[238, 232]], ([[x, y]]) => C(x, y, 44, 3.8) + C(x, y + 4, 20, 2.4)),
+    mid: () => [-1, 1].map((k) => E(CX + k * 32, 338, 30, 38, k * 16, 3.2)).join(''),
+  },
+  dino: {
+    back: () => T([[400, 650], [480, 690], [548, 656], [584, 590]], 56, 8, 3.8)
+      + [-1, 0, 1].map((k) => P(`M${CX + k * 62 - 26} 236 L${CX + k * 62} ${k ? 170 : 150} L${CX + k * 62 + 26} 236 Z`, 3.6)).join('')
+      + [[470, 624, 14], [520, 646, 12]].map(([x, y, r]) => P(`M${x - r} ${y - 4} L${x} ${y - r * 2.2} L${x + r} ${y - 4} Z`, 3)).join(''),
+    front: () => C(250, 270, 11, 2.4) + C(395, 262, 8, 2.2) + C(370, 410, 7, 2.2),
+    belly: () => [0, 1, 2, 3].map((i) => L(`M${CX - 56 + i * 4} ${540 + i * 34} Q${CX} ${556 + i * 34} ${CX + 56 - i * 4} ${540 + i * 34}`, 2.6)).join(''),
+  },
+  owl: {
+    mouth: 'smile', cheeks: false,
+    back: () => both([[232, 250], [222, 168], [292, 220]], (p) => B(p, 3.8)),
+    mid: () => [-1, 1].map((k) => C(CX + k * 36, 332, 44, 3.6)).join(''),
+    front: () => P(`M${CX - 20} 350 Q${CX} 342 ${CX + 20} 350 L${CX} 392 Z`, 3.4),
+    belly: () => [0, 1, 2].map((r) => [-1, 0, 1].map((k) => L(`M${CX + k * 40 - 18} ${526 + r * 38} q18 22 36 0`, 2.6)).join('')).join(''),
+  },
+  kitty: {
+    nose: true,
+    back: () => T([[408, 664], [494, 674], [532, 612], [492, 566]], 30, 22, 3.8)
+      + both([[232, 256], [210, 160], [290, 222]], (p) => B(p, 3.8) + B([[236, 240], [224, 188], [272, 220]], 2.4)),
+    front: () => both([[258, 346], [196, 330], [258, 358], [196, 362], [262, 368], [204, 392]], ([a, b, c, d, e, f]) =>
+      L(`M${a[0]} ${a[1]} L${b[0]} ${b[1]} M${c[0]} ${c[1]} L${d[0]} ${d[1]} M${e[0]} ${e[1]} L${f[0]} ${f[1]}`, 2.2))
+      + L(`M${CX - 14} 232 L${CX - 10} 252 M${CX} 228 L${CX} 250 M${CX + 14} 232 L${CX + 10} 252`, 3),
+  },
+  puppy: {
+    nose: true,
+    back: () => T([[404, 660], [456, 640], [478, 586]], 28, 14, 3.8),
+    front: () => both([[226, 236], [188, 262], [166, 350], [190, 406], [236, 378], [246, 296]], (p) => B(p, 3.8))
+      + E(CX + 70, 318, 30, 34, 10, 3) + P(`M${CX - 14} 380 Q${CX} 428 ${CX + 14} 380 Z`, 3.2) + L(`M${CX} 384 V404`, 2),
+  },
+  unicorn: {
+    back: () => T([[400, 650], [486, 676], [540, 630], [520, 566]], 52, 20, 3.8) + L('M452 668 q40 -6 56 -40 M470 676 q44 -10 60 -52', 2.4)
+      + [248, 296, 346, 396].map((y, i) => E(208 - (i % 2) * 6, y, 36, 42, 0, 3.6)).join('')
+      + both([[262, 236], [250, 190], [296, 222]], (p) => B(p, 3.4)).replace(/$/, ''),
+    front: () => P(`M${CX - 22} 232 L${CX} 100 L${CX + 22} 232 Z`, 3.8) + L(`M${CX - 18} 205 L${CX + 14} 188 M${CX - 14} 172 L${CX + 10} 156 M${CX - 9} 140 L${CX + 6} 128`, 2.6)
+      + star(CX + 62, 392, 14, 2.6),
+    belly: () => star(CX, 590, 36, 3),
+  },
+  penguin: {
+    cheeks: true,
+    back: () => B([[418, 668], [470, 692], [446, 704], [404, 690]], 3.4),
+    mid: () => B([[236, 330], [262, 270], [CX, 258], [388, 270], [414, 330], [400, 398], [CX, 430], [250, 398]], 3.4),
+    front: () => P(`M${CX - 24} 350 Q${CX} 340 ${CX + 24} 350 L${CX} 394 Z`, 3.4)
+      + L(`M${CX - 8} 226 q-4 -22 4 -34 M${CX + 8} 226 q4 -22 -2 -34`, 3)
+      + RR(238, 446, 174, 34, 17, 3.4) + P('M372 474 L392 540 L418 530 L404 474 Z', 3.2),
+    belly: () => '',
+  },
+  bear: {
+    nose: true,
+    back: () => both([[238, 240]], ([[x, y]]) => C(x, y, 40, 3.8) + C(x, y + 4, 18, 2.4)),
+    mid: () => E(CX, 372, 40, 30, 0, 3.2),
+    front: () => B([[CX, 462], [CX - 46, 440], [CX - 50, 486]], 3.2) + B([[CX, 462], [CX + 46, 440], [CX + 50, 486]], 3.2) + C(CX, 462, 10, 3),
+  },
+  koala: {
+    back: () => both([[214, 252]], ([[x, y]]) => C(x, y, 56, 3.8) + C(x, y + 2, 30, 2.4)),
+    front: () => darkOval(CX, 346, 19, 25) + `<ellipse cx="${CX - 6}" cy="${338}" rx="5" ry="7" fill="#fff"/>`,
+  },
+};
+
+// ---- the scene behind each friend ----
+const flowersRow = (y) => [60, 140, 520, 590].map((x, i) => (i % 2 ? tulip(x, y + 6, 0.8) : flower(x, y, 0.7, 50))).join('');
+const bamboo = (x) => RR(x, 150, 26, 560, 8, 3.4) + [250, 380, 510, 640].map((y) => L(`M${x} ${y} h26`, 3)).join('') + P(`M${x + 26} 300 q50 -30 80 -4 q-40 30 -80 4 Z`, 3);
+const SCENES = {
+  bunny: () => sun(556, 112, 32) + cloud(120, 140, 1) + hills(690) + flowersRow(722) + butterfly(560, 380, 0.9) + butterfly(90, 380, 0.7),
+  fox: () => sun(90, 110, 30) + cloud(520, 130, 0.9) + hills(700) + tree(76, 700, 0.95) + tree(584, 710, 0.85) + flowersRow(740).slice(0, 0) + heart(580, 250, 0.7),
+  panda: () => cloud(110, 120, 0.9) + sun(560, 110, 30) + bamboo(40) + bamboo(86) + bamboo(540) + hills(730) + star(480, 250, 14),
+  dino: () => P('M0 640 L110 340 Q140 320 170 340 L290 640 Z', 3.6) + L('M110 360 q30 -26 60 0', 2.6) + C(140, 292, 14, 2.6) + C(166, 262, 10, 2.4) + C(120, 240, 9, 2.4)
+    + sun(560, 110, 32) + cloud(330, 100, 0.8) + hills(700) + flower(580, 640, 0.8, 60) + birds([[470, 220]]),
+  owl: () => P('M470 70 A62 62 0 1 0 560 150 A50 50 0 0 1 470 70 Z', 3.6) + [[90, 110, 16], [200, 70, 12], [350, 120, 14], [560, 260, 12], [80, 300, 14], [150, 220, 10]].map(([x, y, r]) => star(x, y, r)).join('')
+    + hills(700) + tree(70, 700, 0.85) + C(580, 640, 30, 3),
+  kitty: () => cloud(120, 130, 0.9) + sun(560, 110, 30) + hills(720) + C(530, 690, 36) + L('M502 674 q28 -22 56 4 M498 690 q34 -18 60 6 M506 708 q28 -14 44 -2', 2.4)
+    + P('M80 700 L120 660 L160 700 L120 740 Z', 3) + heart(560, 400, 0.8) + heart(90, 400, 0.6) + star(80, 250, 14),
+  puppy: () => sun(556, 112, 32) + cloud(130, 130, 1) + hills(700) + P('M470 560 L560 500 L640 560 V720 H470 Z', 3.6) + P('M545 720 V640 Q560 616 575 640 V720 Z', 3) + L('M470 560 L560 500 L640 560', 3.6)
+    + B([[60, 700], [80, 680], [100, 700], [150, 700], [170, 680], [190, 700], [170, 724], [150, 706], [100, 706], [80, 724]], 3.2) + flower(300, 730, 0.6, 30),
+  unicorn: () => ['#', '#', '#', '#'].map((_, i) => { const r = 300 - i * 42; return P(`M${CX - r} 560 A${r} ${r} 0 0 1 ${CX + r} 560 L${CX + r - 42} 560 A${r - 42} ${r - 42} 0 0 0 ${CX - r + 42} 560 Z`, 3.2); }).join('')
+    + cloud(70, 590, 1.1, true) + cloud(580, 590, 1.1, true) + sun(556, 92, 26, false).replace(/$/, '') + hills(730) + star(90, 200, 14) + star(560, 300, 12) + heart(140, 330, 0.6),
+  penguin: () => P('M0 560 L130 330 L250 560 Z', 3.6) + L('M130 330 L100 400 M130 330 L160 410', 2.2) + P('M470 600 L560 420 L650 600 Z', 3.6)
+    + [[90, 110, 14], [200, 80, 10], [350, 130, 12], [560, 90, 14], [440, 250, 10], [70, 260, 12]].map(([x, y, r]) => star(x, y, r)).join('')
+    + P('M0 700 Q160 660 325 700 T650 690 V800 H0 Z', 3.6) + E(120, 748, 44, 14, 0, 3) + E(560, 752, 38, 12, 0, 3)
+    + E(500, 690, 26, 14, -10, 3) + P('M522 686 L548 670 L546 704 Z', 3),
+  bear: () => sun(560, 100, 30) + cloud(110, 120, 0.9) + hills(700) + tree(70, 690, 0.9) + tree(590, 700, 0.8)
+    + P('M80 720 Q70 680 100 672 H170 Q200 680 190 720 Q135 742 80 720 Z', 3.6) + E(135, 672, 38, 10, 0, 3) + L('M100 700 h70', 2.4)
+    + C(210, 600, 8, 2.4) + L('M202 596 q-10 -8 -18 0 M218 596 q10 -8 18 0', 2),
+  koala: () => sun(90, 110, 30) + cloud(330, 100, 0.8) + hills(710) + T([[560, 760], [548, 560], [570, 360], [552, 180]], 60, 26, 3.8)
+    + [[470, 230, 64, 26, -20], [600, 190, 60, 24, 20], [488, 400, 56, 22, 20], [610, 340, 52, 22, -20]].map(([x, y, rx, ry, r]) => E(x, y, rx, ry, r, 3.2)).join('')
+    + heart(90, 330, 0.7) + star(110, 480, 12),
+};
+
+/** One of Pip's friends, waving, from head to feet. */
+function friend(id) {
+  const ft = FEATURES[id] || {};
+  const arm = [[250, 520], [204, 490], [172, 432]];
+  let o = (ft.back?.() || '');
+  o += E(CX, 578, 100, 116, 0, 3.8) + E(CX, 596, 62, 80, 0, 2.6) + (ft.belly?.() || '');
+  o += E(266, 694, 44, 22, 0, 3.6) + E(384, 694, 44, 22, 0, 3.6);
+  o += T(arm, 36, 28, 3.6) + T(m(arm), 36, 28, 3.6) + C(168, 428, 24, 3.4) + C(482, 428, 24, 3.4);
+  o += E(CX, 338, 130, 116, 0, 4.2);
+  o += ft.mid?.() || '';
+  o += happyFace(CX, 336, 1.35, { gap: 24, nose: !!ft.nose, cheeks: ft.cheeks !== false, lashes: false, mouth: ft.mouth || 'open' });
+  o += ft.front?.() || '';
+  return o;
 }
 
-const cloud = (x, y, s) => `<path ${region} d="M${x} ${y} q${-14 * s} 0 ${-14 * s} ${-12 * s} q0 ${-14 * s} ${16 * s} ${-12 * s} q${6 * s} ${-16 * s} ${26 * s} ${-12 * s} q${18 * s} ${-6 * s} ${24 * s} ${10 * s} q${16 * s} 0 ${14 * s} ${14 * s} q0 ${12 * s} ${-14 * s} ${12 * s} z"/>`;
-const flower = (x, y) => {
-  const petals = [0, 72, 144, 216, 288].map((a) => { const r = (a * Math.PI) / 180; return `<circle ${region} cx="${(x + Math.cos(r) * 14).toFixed(1)}" cy="${(y + Math.sin(r) * 14).toFixed(1)}" r="10"/>`; }).join('');
-  return `<path d="M${x} ${y + 10} L${x} ${y + 70}" stroke="${INK}" stroke-width="3"/><ellipse ${region} cx="${x + 12}" cy="${y + 45}" rx="12" ry="6"/>${petals}<circle ${region} cx="${x}" cy="${y}" r="9"/>`;
-};
-const sun = (x, y) => {
-  const rays = Array.from({ length: 10 }, (_, i) => { const r = (i * 36 * Math.PI) / 180; return `<path d="M${(x + Math.cos(r) * 42).toFixed(1)} ${(y + Math.sin(r) * 42).toFixed(1)} L${(x + Math.cos(r) * 58).toFixed(1)} ${(y + Math.sin(r) * 58).toFixed(1)}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`; }).join('');
-  return `${rays}<circle ${region} cx="${x}" cy="${y}" r="34"/>`;
-};
-
-const star = (x, y, r) => {
-  const pts = Array.from({ length: 10 }, (_, i) => { const a = (Math.PI / 5) * i - Math.PI / 2; const rr = i % 2 ? r * 0.45 : r; return `${(x + Math.cos(a) * rr).toFixed(1)},${(y + Math.sin(a) * rr).toFixed(1)}`; });
-  return `<polygon ${region} points="${pts.join(' ')}"/>`;
-};
-const flake = (x, y, r) => [0, 60, 120].map((a) => { const t = (a * Math.PI) / 180; return `<path d="M${(x - Math.cos(t) * r).toFixed(1)} ${(y - Math.sin(t) * r).toFixed(1)} L${(x + Math.cos(t) * r).toFixed(1)} ${(y + Math.sin(t) * r).toFixed(1)}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`; }).join('');
-
-// Backgrounds: "New one" picks another.
-const SCENES = {
-  meadow: (x0, y0, w, h) => `<path ${region} d="M${x0} ${y0 + 620} Q${x0 + 180} ${y0 + 540} ${x0 + 360} ${y0 + 610} T${x0 + w} ${y0 + 590} L${x0 + w} ${y0 + h} L${x0} ${y0 + h} Z"/>`
-    + sun(x0 + 560, y0 + 90) + cloud(x0 + 140, y0 + 110, 1.6) + cloud(x0 + 380, y0 + 70, 1.1)
-    + flower(x0 + 70, y0 + 640) + flower(x0 + 590, y0 + 650) + flower(x0 + 520, y0 + 700),
-  beach: (x0, y0, w, h) => `<path ${region} d="M${x0} ${y0 + 470} q40 -20 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t90 0 L${x0 + w} ${y0 + 620} L${x0} ${y0 + 620} Z"/>`
-    + `<path ${region} d="M${x0} ${y0 + 620} L${x0 + w} ${y0 + 620} L${x0 + w} ${y0 + h} L${x0} ${y0 + h} Z"/>`
-    + sun(x0 + 110, y0 + 110) + cloud(x0 + 470, y0 + 110, 1.4)
-    + `<path d="M${x0 + 560} ${y0 + 760} L${x0 + 590} ${y0 + 560}" stroke="${INK}" stroke-width="4"/><path ${region} d="M${x0 + 500} ${y0 + 580} Q${x0 + 590} ${y0 + 460} ${x0 + 680} ${y0 + 600} Z"/>`
-    + `<ellipse ${region} cx="${x0 + 90}" cy="${y0 + 720}" rx="22" ry="14"/><ellipse ${region} cx="${x0 + 160}" cy="${y0 + 760}" rx="16" ry="11"/>` + star(x0 + 470, y0 + 740, 22),
-  space: (x0, y0, w, h) => `<circle ${region} cx="${x0 + 120}" cy="${y0 + 130}" r="60"/><ellipse ${region} cx="${x0 + 120}" cy="${y0 + 130}" rx="95" ry="18" fill="none"/><circle ${region} cx="${x0 + 120}" cy="${y0 + 120}" r="40"/>`
-    + `<circle ${region} cx="${x0 + 560}" cy="${y0 + 120}" r="48"/><circle ${region} cx="${x0 + 545}" cy="${y0 + 105}" r="10"/><circle ${region} cx="${x0 + 575}" cy="${y0 + 135}" r="7"/>`
-    + star(x0 + 330, y0 + 70, 22) + star(x0 + 600, y0 + 330, 18) + star(x0 + 60, y0 + 380, 18) + star(x0 + 450, y0 + 220, 14)
-    + `<path ${region} d="M${x0} ${y0 + 650} Q${x0 + w / 2} ${y0 + 560} ${x0 + w} ${y0 + 650} L${x0 + w} ${y0 + h} L${x0} ${y0 + h} Z"/>`
-    + `<ellipse ${region} cx="${x0 + 150}" cy="${y0 + 720}" rx="40" ry="14"/><ellipse ${region} cx="${x0 + 520}" cy="${y0 + 740}" rx="30" ry="11"/>`,
-  snow: (x0, y0, w, h) => `<path ${region} d="M${x0} ${y0 + 600} Q${x0 + 200} ${y0 + 520} ${x0 + 400} ${y0 + 600} T${x0 + w} ${y0 + 580} L${x0 + w} ${y0 + h} L${x0} ${y0 + h} Z"/>`
-    + `<circle ${region} cx="${x0 + 560}" cy="${y0 + 640}" r="56"/><circle ${region} cx="${x0 + 560}" cy="${y0 + 548}" r="40"/><circle ${region} cx="${x0 + 560}" cy="${y0 + 482}" r="28"/>`
-    + `<rect ${region} x="${x0 + 538}" y="${y0 + 432}" width="44" height="26"/><rect ${region} x="${x0 + 526}" y="${y0 + 456}" width="68" height="8"/>`
-    + `<polygon ${region} points="${x0 + 560},${y0 + 484} ${x0 + 592},${y0 + 490} ${x0 + 560},${y0 + 494}"/>`
-    + flake(x0 + 90, y0 + 90, 22) + flake(x0 + 300, y0 + 60, 16) + flake(x0 + 560, y0 + 120, 24) + flake(x0 + 420, y0 + 230, 14) + flake(x0 + 70, y0 + 330, 16) + flake(x0 + 620, y0 + 330, 14),
-};
-const SCENE_IDS = Object.keys(SCENES);
-
-export function pipPage(id, sceneId = SCENE_IDS[Math.floor(Math.random() * SCENE_IDS.length)]) {
+export function pipPage(id) {
   const ch = CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
-  const name = `Pip the ${ch.name.toLowerCase()}`;
-  const x0 = 50, y0 = 130, w = 650, h = 800;
-  const scene = `<rect ${region} x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14"/>` + (SCENES[sceneId] || SCENES.meadow)(x0, y0, w, h);
-  const pip = `<g transform="translate(${x0 + 105} ${y0 + 200}) scale(2.75)">${outlineCharacter(ch.id, 'cheer')}</g>`;
-  return {
-    title: name,
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="${FONT}" role="img" aria-label="${name}">
-<rect width="${W}" height="${H}" fill="#fff"/>
-<text x="${W / 2}" y="70" text-anchor="middle" font-size="46" font-weight="700" fill="${INK}">${name}</text>
-<text x="60" y="110" font-size="22" fill="${INK}">Name:</text><line x1="135" y1="110" x2="330" y2="110" stroke="${INK}" stroke-width="2"/>
-<text x="${W - 60}" y="110" text-anchor="end" font-size="20" fill="#5c6078">Color it any way you like!</text>
-<defs><clipPath id="pageclip"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14"/></clipPath></defs>
-<g clip-path="url(#pageclip)">${scene}${pip}</g>
-<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14" fill="none" stroke="${INK}" stroke-width="5" pointer-events="none"/></svg>`,
-    free: true,
-  };
+  return { title: `Pip the ${ch.name.toLowerCase()}`, svg: coloringPage(`Pip the ${ch.name.toLowerCase()}`, (SCENES[ch.id] || SCENES.bunny)() + friend(ch.id)), free: true };
 }
 
 export const PIP_PAGES = CHARACTERS.map((c) => ({ id: `pip-${c.id}`, emoji: c.emoji, title: `Pip the ${c.name.toLowerCase()}`, blurb: 'Color Pip!', make: () => pipPage(c.id) }));
