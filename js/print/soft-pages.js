@@ -1,7 +1,8 @@
 // The free coloring pages, all in the soft, happy style (see soft.js). Picture area: 650 x 800.
-import { P, L, C, E, B, RR, T, at, mirrorPts, SL, happyFace, sideFace, bubble, star, heart, cloud, sun, flower, tulip, butterfly, birds, bunting, hills, meadow, tree } from './soft.js';
+import { P, L, C, E, B, RR, T, at, mirrorPts, SL, happyFace, star, heart, cloud, sun, flower, butterfly, birds, bunting, hills, meadow, tree } from './soft.js';
 import { mermaidPicture } from './mermaid.js';
 import { unicornPicture, petsPicture, dinoPicture } from './soft-animals.js';
+import { butterflyGardenPicture, underTheSeaPicture, magicCastlePicture, balloonRidePicture } from './soft-scenes.js';
 
 /** A smiling girl in a big dress, drawn around x = 0 with her head centred at y = 100 (about 620 tall). */
 function girl({ crown = false, wings = false, wand = false, flowerHair = false } = {}) {
@@ -71,12 +72,7 @@ export const PAGES = [
 
   { id: 'unicorn', title: 'Unicorn', emoji: '🦄', draw: unicornPicture },
 
-  { id: 'castle', title: 'Magic Castle', emoji: '🏰', draw: () => sun(90, 100, 34) + cloud(330, 110, 1.1, true) + cloud(560, 180, 0.8) + star(470, 70, 16) + star(600, 60, 10)
-    + birds([[220, 210], [250, 192, 0.8], [520, 260]]) + bunting(170, 200, 485, 200, 9, 8) + hills(570)
-    + tree(70, 640, 1) + tree(585, 640, 0.95) + castle(170, 640, 1.05)
-    + P('M290 640 C300 690 270 740 250 800 L400 800 C380 740 350 690 360 640 Z', 3.4)
-    + [[300, 664], [334, 690], [306, 722], [346, 752], [300, 780]].map(([x, y]) => E(x, y, 12, 8, 0, 2.4)).join('')
-    + tulip(40, 710) + flower(140, 720, 0.8) + tulip(520, 712) + flower(610, 700, 0.8) + butterfly(470, 560, 0.9) + butterfly(140, 470, 0.8) },
+  { id: 'castle', title: 'Magic Castle', emoji: '🏰', draw: magicCastlePicture },
 
   { id: 'mermaid', title: 'Mermaid', emoji: '🧜‍♀️', draw: mermaidPicture },
 
@@ -90,13 +86,7 @@ export const PAGES = [
     o += at(325, 140, 0.92, girl({ wings: true, wand: true, flowerHair: true }));
     return o + heart(600, 560, 0.7) + heart(60, 520, 0.6) + butterfly(590, 420, 1) + butterfly(70, 440, 0.9); } },
 
-  { id: 'butterflies', title: 'Butterfly Garden', emoji: '🦋', draw: () => {
-    let o = sun(80, 90, 32) + cloud(560, 110, 0.9, true) + cloud(300, 80, 0.7) + birds([[420, 70], [450, 54, 0.8]]);
-    o += butterfly(325, 300, 3.6) + butterfly(110, 330, 1.3) + butterfly(540, 400, 1.4);
-    for (const [x, y] of [[270, 236], [380, 236], [300, 330], [350, 330]]) o += C(x, y, 9, 2.4);
-    o += P('M0 640 C200 590 450 600 650 640 L650 800 L0 800 Z', 3.5);
-    for (const [x, y, s] of [[70, 560, 1.4], [190, 600, 1.1], [320, 570, 1.5], [450, 610, 1.1], [580, 560, 1.4]]) o += flower(x, y, s, 170);
-    return o + tulip(130, 700) + tulip(390, 700) + tulip(520, 720); } },
+  { id: 'butterflies', title: 'Butterfly Garden', emoji: '🦋', draw: butterflyGardenPicture },
 
   { id: 'sweets', title: 'Sweet Treats', emoji: '🍦', draw: () => {
     let o = bunting(0, 16, 650, 16, 12, 12) + sun(575, 110, 30) + cloud(110, 140, 0.9, true) + heart(330, 90, 0.7) + heart(440, 170, 0.5) + heart(60, 230, 0.5);
@@ -121,30 +111,7 @@ export const PAGES = [
 
   { id: 'dino', title: 'Dinosaur Land', emoji: '🦕', draw: dinoPicture },
 
-  { id: 'ocean', title: 'Under the Sea', emoji: '🐙', draw: () => {
-    let o = '';
-    for (const [x, y, r] of [[60, 80, 16], [96, 40, 10], [600, 260, 18], [570, 210, 12], [350, 50, 14], [470, 120, 20], [140, 300, 12]]) o += bubble(x, y, r);
-    o += P('M0 700 C120 670 220 700 330 712 C440 724 540 680 650 694 L650 800 L0 800 Z', 3.6);
-    for (const [sp, w] of [[[[40, 712], [28, 660], [46, 610], [30, 560]], 26], [[[80, 712], [96, 660], [80, 616]], 20], [[[610, 712], [622, 660], [604, 612], [620, 566]], 26], [[[574, 712], [560, 670], [576, 630]], 20]]) o += T(sp, w, 0, 3.4) + SL(sp.slice(0, -1), 2);
-    // octopus with curly arms
-    for (let i = 0; i < 6; i++) {
-      const x = 222 + i * 42, k = i < 3 ? -1 : 1;
-      o += T([[x, 470], [x + k * 6, 530], [x - k * 10, 580], [x + k * 14, 620], [x + k * 34, 616]], 34, 8, 3.4);
-      o += C(x + k * 2, 520, 6, 2) + C(x - k * 6, 556, 5, 2);
-    }
-    o += B([[190, 470], [176, 380], [222, 300], [325, 274], [428, 300], [474, 380], [460, 470], [325, 500]], 4);
-    o += happyFace(325, 400, 1.3, { gap: 34 }) + C(282, 330, 12, 2.4) + C(380, 322, 9, 2.4) + C(330, 302, 7, 2.4);
-    // fish friends
-    const fish = (x, y, s, k) => B([[x - 60 * s * k, y], [x - 30 * s * k, y - 36 * s], [x + 30 * s * k, y - 34 * s], [x + 60 * s * k, y], [x + 30 * s * k, y + 34 * s], [x - 30 * s * k, y + 36 * s]], 3.6)
-      + B([[x + 56 * s * k, y], [x + 90 * s * k, y - 30 * s], [x + 96 * s * k, y], [x + 90 * s * k, y + 30 * s]], 3.4)
-      + sideFace(x - 30 * s * k, y - 6 * s, s, { lashes: false }) + L(`M${x - 52 * s * k} ${y + 12 * s} Q${x - 44 * s * k} ${y + 18 * s} ${x - 38 * s * k} ${y + 12 * s}`, 2.2)
-      + SL([[x + 6 * s * k, y - 30 * s], [x + 16 * s * k, y], [x + 6 * s * k, y + 30 * s]], 2.2) + SL([[x + 24 * s * k, y - 26 * s], [x + 32 * s * k, y], [x + 24 * s * k, y + 26 * s]], 2.2);
-    o += fish(130, 190, 1, 1) + fish(520, 150, 0.8, -1) + fish(530, 540, 0.75, -1);
-    // turtle
-    o += E(98, 650, 22, 14, 0, 3) + E(196, 650, 22, 14, 0, 3) + C(236, 602, 26, 3.6) + sideFace(244, 596, 0.6, { lashes: false }) + L('M240 610 Q248 616 254 610', 2);
-    o += B([[80, 628], [100, 572], [150, 552], [200, 572], [222, 628], [150, 640]], 3.8) + L('M126 590 L150 572 L174 590 L150 610 Z M110 618 L126 590 M190 618 L174 590', 2.2);
-    o += star(470, 744, 30, 3.4) + P('M330 748 C334 716 370 716 374 748 C360 756 344 756 330 748 Z', 3.2) + C(40, 750, 18, 3);
-    return o; } },
+  { id: 'ocean', title: 'Under the Sea', emoji: '🐙', draw: underTheSeaPicture },
 
   { id: 'teddy', title: 'Teddy Bear Picnic', emoji: '🧸', draw: () => {
     let o = bunting(0, 16, 650, 16, 12, 12) + sun(90, 120, 32) + cloud(400, 130, 1, true) + cloud(590, 190, 0.7) + birds([[250, 220], [280, 204, 0.8]]);
@@ -166,18 +133,5 @@ export const PAGES = [
     o += C(95, 700, 26, 3.6) + SL([[95, 674], [100, 660], [112, 654]], 3) + C(150, 730, 22, 3.6) + SL([[150, 708], [154, 694], [166, 688]], 3);
     return o + B([[200, 770], [196, 734], [244, 734], [240, 770]], 3.2) + C(250, 748, 10, 2.4); } },
 
-  { id: 'balloon', title: 'Hot Air Balloon', emoji: '🎈', draw: () => {
-    let o = sun(570, 100, 32) + cloud(110, 170, 1.1, true) + cloud(560, 330, 0.9, true) + cloud(170, 470, 0.8) + cloud(530, 560, 0.6);
-    o += birds([[100, 300], [130, 284, 0.8], [440, 210], [470, 194, 0.8]]);
-    o += B([[325, 80], [430, 100], [474, 200], [462, 320], [400, 410], [360, 440], [290, 440], [250, 410], [188, 320], [176, 200], [220, 100]], 4);
-    o += P('M325 82 C270 120 258 220 268 320 C276 380 296 420 304 440 L346 440 C354 420 374 380 382 320 C392 220 380 120 325 82 Z', 3.4);
-    o += SL([[190, 200], [325, 226], [462, 200]], 2.4) + SL([[184, 300], [325, 330], [466, 300]], 2.4);
-    for (const [x, y] of [[230, 250], [420, 250], [325, 170], [325, 380], [236, 350], [414, 350]]) o += heart(x, y - 12, 0.5, 2.4);
-    o += happyFace(325, 270, 1, { lashes: false, gap: 26 });
-    o += L('M296 440 L304 520 M354 440 L346 520', 3);
-    o += P('M282 520 L368 520 L356 594 Q325 602 294 594 Z', 3.6) + L('M286 542 L364 542', 2.2);
-    o += P('M0 730 C140 690 260 720 360 724 C470 728 560 690 650 700 L650 800 L0 800 Z', 3.6);
-    o += tree(80, 740, 0.6) + tree(590, 730, 0.65);
-    o += B([[240, 790], [240, 748], [290, 718], [340, 748], [340, 790]], 3.4) + B([[272, 790], [272, 760], [296, 760], [296, 790]], 2.8) + C(318, 766, 9, 2.4);
-    return o + flower(170, 760, 0.6, 30) + flower(420, 770, 0.6, 30) + tulip(480, 740, 0.6); } },
+  { id: 'balloon', title: 'Hot Air Balloon', emoji: '🎈', draw: balloonRidePicture },
 ];
