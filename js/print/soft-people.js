@@ -44,7 +44,7 @@ function head({ accessory = 'none', curl = true } = {}) {
 export function princessPicture() {
   let o = '';
   // sky, a rose arch to frame her, a castle far away
-  o += sun(560, 100, 32) + cloud(100, 130, 0.95, true) + cloud(330, 70, 0.7) + birds([[220, 200], [250, 184, 0.8]]);
+  o += sun(560, 100, 32) + cloud(100, 130, 0.95, true) + birds([[220, 200], [250, 184, 0.8]]);
   const arc = (r, w) => `M${325 - r} 560 A${r} ${r} 0 0 1 ${325 + r} 560 L${325 + r - w} 560 A${r - w} ${r - w} 0 0 0 ${325 - r + w} 560 Z`;
   o += P(arc(300, 44), 4.4) + P(arc(244, 14), 3);
   for (let i = 0; i <= 12; i++) { const a = (180 + i * 15) * Math.PI / 180; o += flower(325 + Math.cos(a) * 280, 560 + Math.sin(a) * 280, i % 2 ? 0.62 : 0.78, 0); }
@@ -52,13 +52,13 @@ export function princessPicture() {
   o += P('M0 740 C140 700 260 730 360 732 C470 734 560 700 650 712 L650 800 L0 800 Z', 3.8);
   const g = head({ accessory: 'crown' });
   let body = g.back;
-  body += E(-36, 556, 30, 15, 0, 3.6) + E(36, 556, 30, 15, 0, 3.6);
+  body += E(-40, 448, 32, 16, 0, 3.6) + E(40, 448, 32, 16, 0, 3.6);
   // gown: three scalloped tiers with dotted trims and hearts
   body += tier(300, 120, 420, 176, 9, { drop: 20 }) + tier(250, 80, 340, 140, 7, { drop: 18 });
   body += tier(222, 50, 280, 96, 5, { drop: 16 });
   body = body.replace(/$/, '');
-  body += dotted('M-100 408 Q0 438 100 408') + dotted('M-70 326 Q0 350 70 326') + dotted('M-166 520 Q0 560 166 520', 2.6);
-  for (const [x, y] of [[-120, 470], [-60, 480], [0, 484], [60, 480], [120, 470], [-90, 380], [-30, 392], [30, 392], [90, 380], [-50, 300], [50, 300], [0, 312]]) body += heart(x, y - 10, 0.34, 2.2);
+  body += dotted('M-100 408 Q0 438 100 408') + dotted('M-70 326 Q0 350 70 326');
+  for (const [x, y] of [[-122, 424], [-62, 434], [0, 438], [62, 434], [122, 424], [-90, 380], [-30, 392], [30, 392], [90, 380], [-50, 300], [50, 300], [0, 312]]) body += heart(x, y - 10, 0.34, 2.2);
   // bodice, puffed sleeves, arms holding a bouquet
   body += B([[-52, 108], [-24, 98], [0, 116], [24, 98], [52, 108], [52, 160], [44, 224], [0, 234], [-44, 224], [-52, 160]], 4.2) + SL([[-24, 102], [0, 132], [24, 102]], 2.4);
   body += RR(-14, 74, 28, 34, 8, 3.4);
@@ -68,7 +68,7 @@ export function princessPicture() {
   body += flower(-26, 190, 0.8, 0) + flower(26, 190, 0.8, 0) + flower(0, 170, 0.9, 0) + T([[-10, 200], [-30, 230], [-22, 250]], 14, 4, 2.8) + T([[10, 200], [30, 230], [22, 250]], 14, 4, 2.8);
   body += C(-30, 246, 16, 3.6) + C(30, 246, 16, 3.6);
   body += g.face.replace(/^/, '') + g.front;
-  o += at(325, 196, 1, body);
+  o += at(325, 236, 1, body);
   o += butterfly(80, 330, 1.1) + butterfly(572, 420, 1) + star(70, 560, 14) + star(590, 560, 12) + sparkle(120, 480, 14) + sparkle(540, 300, 12) + heart(560, 200, 0.5);
   return o + bunting(0, 14, 650, 14, 12, 10);
 }
@@ -147,10 +147,10 @@ export function mermaidPicture() {
   body += T([[-48, 136], [-92, 190], [-84, 246], [-44, 262]], 24, 16, 3.8) + C(-40, 262, 15, 3.6);
   body += T([[48, 136], [96, 112], [132, 60]], 24, 16, 3.8) + C(134, 54, 15, 3.6) + sparkle(168, 30, 14) + sparkle(172, 96, 9);
   body += g.face + g.front;
-  o += at(325, 196, 1, body);
+  o += at(318, 176, 0.84, body);
   // fish friends and a starfish
   const fish = (x, y, k) => B([[x - 40 * k, y], [x - 18 * k, y - 26], [x + 22 * k, y - 24], [x + 40 * k, y], [x + 22 * k, y + 24], [x - 18 * k, y + 26]], 3.4) + B([[x + 38 * k, y], [x + 64 * k, y - 20], [x + 68 * k, y], [x + 64 * k, y + 20]], 3.2) + `<circle cx="${x - 20 * k}" cy="${y - 4}" r="3.6" fill="${INK}"/>` + SL([[x + 4 * k, y - 22], [x + 12 * k, y], [x + 4 * k, y + 22]], 2.2);
-  o += fish(110, 360, 1) + fish(556, 250, -1) + fish(540, 640, -1);
+  o += fish(96, 640, 1) + fish(566, 150, -1) + fish(560, 628, -1);
   const stx = 150, sty = 748; const sp = []; for (let i = 0; i < 10; i++) { const a = (i * 36 - 90) * Math.PI / 180, rr = i % 2 ? 14 : 36; sp.push([stx + Math.cos(a) * rr, sty + Math.sin(a) * rr]); }
-  return o + B(sp, 3.6) + C(stx, sty, 4, 2) + sparkle(520, 520, 12) + sparkle(100, 500, 10) + P('M300 740 C304 706 346 706 350 740 C334 750 316 750 300 740 Z', 3.4) + L('M312 732 v-14 M325 732 v-18 M338 732 v-14', 2.2);
+  return o + B(sp, 3.6) + C(stx, sty, 4, 2) + sparkle(520, 520, 12) + sparkle(100, 500, 10) + P('M236 748 C240 714 282 714 286 748 C270 758 252 758 236 748 Z', 3.4) + L('M248 740 v-14 M261 740 v-18 M274 740 v-14', 2.2);
 }

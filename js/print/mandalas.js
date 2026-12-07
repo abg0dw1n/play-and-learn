@@ -1,7 +1,7 @@
 // Adult coloring: mandalas and a zentangle sampler, built from rings of repeated shapes. Picture area: 650 x 800.
 // Every shape is its own region, so the page can be colored on screen as well as printed.
 import { coloringPage } from './draw.js';
-import { P, L, C, E, B } from './soft.js';
+import { P, L, C, E } from './soft.js';
 
 const f = (n) => +(+n).toFixed(1);
 const CX = 325, CY = 400;
@@ -62,7 +62,6 @@ export function paisleyMandala() {
 }
 
 // ---- zentangle sampler: twelve little pattern squares ----
-const TILE_W = 192, TILE_H = 186;
 const tilePatterns = [
   (w, h) => { let o = ''; for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) o += P(`M${c * 38 + (r % 2) * 19 - 4} ${r * 28 + 8} q19 -26 38 0 v30 h-38 z`, 2); return o; },
   (w, h) => { let o = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o += C(24 + c * 48, 24 + r * 46, 20, 2.2) + C(24 + c * 48, 24 + r * 46, 9, 2); return o; },
@@ -79,7 +78,7 @@ const tilePatterns = [
 ];
 export function zentangleSampler() {
   let o = '';
-  const gx = 8, gy = 8, cols = 3, rows = 4, w = 200, h = 192;
+  const gx = 8, gy = 8, cols = 3, w = 200, h = 192;
   for (let i = 0; i < 12; i++) {
     const c = i % cols, r = Math.floor(i / cols), x = gx + c * (w + 8), y = gy + r * (h + 8);
     o += `<g transform="translate(${x} ${y})">${`<rect class="region" fill="#fff" stroke="#2b2d42" stroke-width="3.6" rx="14" width="${w}" height="${h}"/>`}<clipPath id="zt${i}"><rect x="4" y="3" width="${w - 8}" height="${h - 6}" rx="11"/></clipPath><g clip-path="url(#zt${i})" transform="translate(4 3)">${tilePatterns[i](w - 8, h - 6)}</g></g>`;
