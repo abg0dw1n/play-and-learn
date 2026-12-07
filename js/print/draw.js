@@ -37,15 +37,16 @@ export const grass = (x, y, n = 3) => { let d = ''; for (let i = 0; i < n; i++) 
 export const bubble = (x, y, r) => circle(x, y, r) + line(`M${x - r * 0.45} ${y - r * 0.1} Q${x - r * 0.4} ${y - r * 0.5} ${x - r * 0.05} ${y - r * 0.55}`, 2);
 
 /** A finished page: title, name line, hint, and the drawing clipped to a rounded frame. */
-export function coloringPage(title, body) {
-  const W = 750, H = 1000, x0 = 50, y0 = 130, w = 650, h = 800;
+export function coloringPage(title, body, { bare = false } = {}) {
+  const W = 750, H = bare ? 880 : 1000, x0 = 50, y0 = bare ? 40 : 130, w = 650, h = 800;
   const t = title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="${FONT}" role="img" aria-label="${t}">
-<rect width="${W}" height="${H}" fill="#fff"/>
-<text x="${W / 2}" y="70" text-anchor="middle" font-size="46" font-weight="700" fill="${INK}">${t}</text>
+  const head = bare ? '' : `<text x="${W / 2}" y="70" text-anchor="middle" font-size="46" font-weight="700" fill="${INK}">${t}</text>
 <text x="60" y="110" font-size="22" fill="${INK}">Name:</text><line x1="135" y1="110" x2="330" y2="110" stroke="${INK}" stroke-width="2"/>
 <text x="${W - 60}" y="110" text-anchor="end" font-size="20" fill="#5c6078">Color it any way you like!</text>
-<defs><clipPath id="pageclip"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14"/></clipPath></defs>
+`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="${FONT}" role="img" aria-label="${t}">
+<rect width="${W}" height="${H}" fill="#fff"/>
+${head}<defs><clipPath id="pageclip"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14"/></clipPath></defs>
 <g clip-path="url(#pageclip)">${rect(x0, y0, w, h, 14)}<g transform="translate(${x0} ${y0})">${body}</g></g>
 <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14" fill="none" stroke="${INK}" stroke-width="5" pointer-events="none"/></svg>`;
 }

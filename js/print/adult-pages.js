@@ -37,7 +37,7 @@ function lettering(lines, { top = 130, bottom = 560, icon }) {
   return out;
 }
 
-const sheet = (title, lines, icon, opts = {}) => ({ title, svg: coloringPage(title, lettering(lines, { icon, ...opts })), free: true });
+const sheet = (title, lines, icon, opts = {}) => ({ title, svg: coloringPage(title, lettering(lines, { icon, ...opts }), { bare: true }), free: true });
 
 export const FUNNY = [
   { id: 'f-coffee', title: 'Holy Sh*t, Coffee', emoji: '☕', blurb: 'Before 9am', make: () => sheet('Coffee First', ['HOLY', 'SHIT', 'I NEED', 'COFFEE'], 'mug') },

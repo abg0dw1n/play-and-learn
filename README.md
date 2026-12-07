@@ -54,7 +54,7 @@ mermaid, fairy, butterflies, sweets, puppy and kitty, dinosaur, under the sea, t
 beach, space or snow scene ("New one" changes the scene); color on screen with crayons, or print.
 
 
-**Adult coloring** (`#/adult`, linked only from the Grown-ups dialog and blocked by the play lock): seven mandala / zentangle pages plus two **random mandala generators** (simple and intricate; `randomMandalaSvg` in `js/print/mandalas.js` builds rings of repeated shapes from a seeded random recipe, so **New one** draws a brand new page; a kid version, Magic Mandala, is in the kids' coloring pages) and eight funny, sweary lettering sheets (`js/print/adult-pages.js`). They use the same viewer as the kids' pages, so they can be colored on screen or printed.
+**Adult coloring** (`#/adult`, no title or Name line so the page is all artwork, linked only from the Grown-ups dialog and blocked by the play lock): seven mandala / zentangle pages plus two **random mandala generators** (rich and ultra-detailed; `mandalaSvg` in `js/print/mandalas.js` builds rings of repeated shapes from a seeded random recipe, so **New one** draws a brand new page; a kid version, Magic Mandala, is in the kids' coloring pages) and eight funny, sweary lettering sheets (`js/print/adult-pages.js`). They use the same viewer as the kids' pages, so they can be colored on screen or printed.
 
 ## My Worksheets (grown-ups)
 Parents add photos, scans or PDFs of her school sheets and see them on any device. Home → **My Worksheets** (🔒) →

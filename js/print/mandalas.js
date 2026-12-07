@@ -27,40 +27,6 @@ const layer = (shape, n, r0, r1, w, off = 0, detail = 1) => rotG(n, () => (shape
 const scallop = (n, r, bump) => C(CX, CY, r, 2.6) + rotG(n, () => C(CX, CY - r, bump, 2.4));
 const disc = (r, w = 2.8) => C(CX, CY, r, w);
 
-const mandala = (title, body) => ({ title, svg: coloringPage(title, body), free: true });
-
-export function lotusMandala() {
-  return mandala('Lotus Mandala', disc(306, 4.4) + scallop(36, 288, 14) + disc(266, 2.6)
-    + layer('petal', 24, 196, 276, 26, 0, 1) + layer('dot', 48, 186, 0, 4, 3.75) + disc(182, 2.6)
-    + layer('petal', 16, 112, 196, 34, 0, 1) + layer('drop', 16, 110, 164, 14, 11.25) + disc(112, 3)
-    + layer('petal', 12, 46, 112, 24, 15, 1) + layer('petal', 12, 46, 90, 14, 0) + disc(46, 3.2) + layer('petal', 8, 4, 40, 10, 0) + C(CX, CY, 9, 2.8));
-}
-export function sunMandala() {
-  return mandala('Sun and Moon Mandala', disc(306, 4.4) + layer('spike', 36, 232, 300, 13, 0) + layer('spike', 36, 232, 280, 10, 5) + disc(232, 3)
-    + scallop(24, 214, 16) + disc(196, 2.6) + layer('petal', 12, 120, 196, 36, 0, 1) + layer('diamond', 12, 100, 144, 16, 15)
-    + disc(120, 3) + layer('drop', 12, 58, 118, 18, 0) + layer('dot', 24, 106, 0, 5, 7.5) + disc(58, 3.2) + layer('petal', 10, 8, 54, 14, 0) + C(CX, CY, 10, 2.8));
-}
-export function floralMandala() {
-  let flowers = '';
-  for (let i = 0; i < 8; i++) { const a = (i * 45 - 90) * Math.PI / 180, x = CX + Math.cos(a) * 196, y = CY + Math.sin(a) * 196;
-    for (let k = 0; k < 6; k++) { const b = k * 60 + i * 45; flowers += E(x + Math.cos(b * Math.PI / 180) * 38, y + Math.sin(b * Math.PI / 180) * 38, 18, 34, b + 90, 2.6); }
-    flowers += C(x, y, 22, 2.8) + C(x, y, 9, 2.2); }
-  return mandala('Flower Mandala', disc(306, 4.4) + scallop(40, 290, 12) + disc(262, 2.4) + layer('petal', 8, 206, 286, 28, 22.5, 1) + flowers
-    + layer('diamond', 16, 112, 154, 12, 11.25) + disc(108, 3) + layer('heart', 8, 70, 0, 14, 0) + layer('petal', 16, 40, 100, 14, 11.25) + disc(46, 3) + layer('petal', 6, 4, 42, 14, 0) + C(CX, CY, 9, 2.8));
-}
-export function starMandala() {
-  return mandala('Star Mandala', disc(306, 4.4) + layer('spike', 16, 200, 300, 34, 0) + layer('spike', 16, 200, 270, 22, 11.25) + layer('dot', 32, 292, 0, 5, 5.6)
-    + disc(200, 3) + layer('diamond', 16, 150, 196, 14, 11.25) + layer('petal', 16, 76, 138, 22, 0, 1) + layer('dot', 16, 150, 0, 5, 11.25) + disc(70, 3) + layer('spike', 8, 6, 66, 14, 22.5) + layer('heart', 8, 22, 0, 6, 0) + C(CX, CY, 8, 2.8));
-}
-export function peacockMandala() {
-  return mandala('Peacock Mandala', disc(306, 4.4) + scallop(48, 292, 10) + layer('eye', 14, 150, 286, 46, 0) + layer('drop', 14, 150, 230, 14, 12.86) + layer('dot', 28, 292, 0, 4, 6.4) + disc(150, 3)
-    + layer('petal', 14, 76, 150, 26, 0, 1) + layer('diamond', 14, 70, 112, 12, 12.86) + disc(76, 3) + layer('petal', 10, 8, 72, 16, 18) + C(CX, CY, 10, 2.8));
-}
-export function paisleyMandala() {
-  return mandala('Paisley Mandala', disc(306, 4.4) + scallop(30, 290, 16) + disc(262, 2.4) + layer('paisley', 10, 130, 258, 30, 0)
-    + layer('drop', 10, 126, 196, 18, 18) + disc(124, 3) + layer('petal', 10, 62, 124, 20, 18) + layer('dot', 20, 130, 0, 5, 9) + disc(62, 3) + layer('paisley', 5, 6, 56, 14, 0) + C(CX, CY, 9, 2.8));
-}
-
 // ---- zentangle sampler: twelve little pattern squares ----
 const tilePatterns = [
   (w, h) => { let o = ''; for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) o += P(`M${c * 38 + (r % 2) * 19 - 4} ${r * 28 + 8} q19 -26 38 0 v30 h-38 z`, 2); return o; },
@@ -83,59 +49,69 @@ export function zentangleSampler() {
     const c = i % cols, r = Math.floor(i / cols), x = gx + c * (w + 8), y = gy + r * (h + 8);
     o += `<g transform="translate(${x} ${y})">${`<rect class="region" fill="#fff" stroke="#2b2d42" stroke-width="3.6" rx="14" width="${w}" height="${h}"/>`}<clipPath id="zt${i}"><rect x="4" y="3" width="${w - 8}" height="${h - 6}" rx="11"/></clipPath><g clip-path="url(#zt${i})" transform="translate(4 3)">${tilePatterns[i](w - 8, h - 6)}</g></g>`;
   }
-  return { title: 'Zentangle Sampler', svg: coloringPage('Zentangle Sampler', o), free: true };
+  return { title: 'Zentangle Sampler', svg: coloringPage('Zentangle Sampler', o, { bare: true }), free: true };
 }
 
 
-// ---- random mandala generator: every call draws a brand new one ----
+// ---- mandala generator: every call draws a brand new one (or a fixed one, with a seed) ----
 const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const ADULT_SHAPES = ['petal', 'petal', 'drop', 'spike', 'diamond', 'eye', 'paisley', 'heart', 'dot', 'ring'];
+const ALL_SHAPES = ['petal', 'petal', 'drop', 'spike', 'diamond', 'eye', 'paisley', 'heart', 'dot', 'ring'];
 const KID_SHAPES = ['petal', 'petal', 'drop', 'diamond', 'heart', 'ring'];
+const NESTS = new Set(['petal', 'drop', 'diamond', 'eye', 'spike']);
+const LEVELS = {
+  kid: { band: [64, 104], bead: 0, nest: 0, mult: 3, core: 70 },
+  rich: { band: [34, 62], bead: 0.4, nest: 0.65, mult: 4, core: 40 },
+  ultra: { band: [26, 46], bead: 0.55, nest: 0.9, mult: 5, core: 30 },
+};
 
-/** @param {{seed?:number, kid?:boolean, detail?:'simple'|'intricate', fold?:number}} o */
-export function randomMandalaSvg({ seed = Math.floor(Math.random() * 1e9), kid = false, detail = 'simple', fold } = {}) {
+/** Rings of repeated shapes, outside in. @param {{seed?:number, kid?:boolean, detail?:'rich'|'ultra', fold?:number, shapes?:string[]}} o */
+export function mandalaSvg({ seed = Math.floor(Math.random() * 1e9), kid = false, detail = 'rich', fold, shapes } = {}) {
   const rand = rng(seed), pick = (a) => a[Math.floor(rand() * a.length)];
-  const sym = fold || (kid ? pick([6, 8]) : pick([6, 8, 8, 12]));
-  const fine = detail === 'intricate' && !kid;
-  const shapes = kid ? KID_SHAPES : ADULT_SHAPES;
-  const [bandMin, bandMax] = kid ? [64, 104] : fine ? [30, 56] : [44, 80];
-  let out = disc(306, 4.4), r = 296, idx = 0, lastShape = '';
-  const minCore = kid ? 70 : 52;
-  if (kid || rand() < 0.7) {
-    const n = sym * (kid ? 3 : pick([3, 4, 5])), bump = Math.min((Math.PI * 280 / n) * 0.9, kid ? 34 : 20), sr = 303 - bump;
-    out += scallop(n, sr, bump) + disc(sr - bump - 2, kid ? 2.8 : 2.4); r = sr - bump - 4;
-  }
-  while (r - minCore > bandMin * 0.8) {
-    let band = Math.min(bandMin + rand() * (bandMax - bandMin), r - minCore);
-    if (r - band - minCore < bandMin * 0.7) band = r - minCore; // use up the remainder
+  const lv = LEVELS[kid ? 'kid' : detail], sym = fold || (kid ? pick([6, 8]) : pick([8, 8, 12]));
+  const pal = shapes || (kid ? KID_SHAPES : ALL_SHAPES);
+  const sw = kid ? 2.8 : 2.4;
+  let out = disc(306, 4.4), r, idx = 0, last = '';
+  { const n = sym * (kid ? 3 : pick([3, 4, 5])), bump = Math.min((Math.PI * 280 / n) * 0.9, kid ? 34 : 18), sr = 303 - bump;
+    out += scallop(n, sr, bump) + disc(sr - bump - 2, sw); r = sr - bump - 4; if (!kid) { out += disc(r - 6, 2); r -= 8; } }
+  while (r - lv.core > lv.band[0] * 0.8) {
+    if (idx && rand() < lv.bead && r - lv.core > 60) { // a ring of beads
+      const rad = Math.min(8, (Math.PI * (r - 12)) / (sym * 6)), n = Math.max(sym * 2, Math.floor((2 * Math.PI * (r - rad - 4)) / (rad * 2.25)));
+      out += layer('dot', n, r - rad - 4, 0, rad, 0) + disc(r - 2 * rad - 8, 2); r -= 2 * rad + 10; if (r - lv.core < lv.band[0]) break;
+    }
+    let band = Math.min(lv.band[0] + rand() * (lv.band[1] - lv.band[0]), r - lv.core);
+    if (r - band - lv.core < lv.band[0] * 0.7) band = r - lv.core;
     const r1 = r - 6, r0 = r - band;
-    let shape = pick(shapes); while (shape === lastShape) shape = pick(shapes); lastShape = shape;
-    const mid = (r0 + r1) / 2, mult = Math.max(1, Math.round((2 * Math.PI * mid) / (sym * (band * (shape === 'dot' || shape === 'ring' ? 0.9 : 1.15)))));
-    const n = sym * Math.min(mult, fine ? 4 : 3), arc = (2 * Math.PI * r0) / n, off = idx % 2 ? 180 / n : 0;
-    const arcMid = (2 * Math.PI * mid) / n;
-    if (shape === 'dot' || shape === 'ring') out += layer(shape, n, mid, 0, Math.max(5, Math.min(band * 0.42, arcMid * 0.38)), off);
-    else if (shape === 'heart') out += layer('heart', n, r0, 0, Math.max(6, Math.min((band - 4) / 2.3, arc * 0.4)), off);
-    else if (shape === 'paisley') out += layer('paisley', n, r0, r1, Math.max(10, Math.min(arc * 0.5, band * 0.45)), off);
-    else out += layer(shape, n, r0, r1, Math.max(8, Math.min(arc * 0.47, band * 0.62)), off);
-    out += disc(r0 - 2, kid ? 2.8 : 2.4);
+    let shape = pick(pal); for (let t = 0; shape === last && t < 6; t++) shape = pick(pal); last = shape;
+    const mid = (r0 + r1) / 2, round = shape === 'dot' || shape === 'ring';
+    const mult = Math.max(1, Math.round((2 * Math.PI * mid) / (sym * band * (round ? 0.9 : 1.1)))), n = sym * Math.min(mult, lv.mult);
+    const arc = (2 * Math.PI * r0) / n, arcMid = (2 * Math.PI * mid) / n, off = idx % 2 ? 180 / n : 0;
+    let w;
+    if (round) { w = Math.max(5, Math.min(band * 0.42, arcMid * 0.38)); out += layer(shape, n, mid, 0, w, off); }
+    else if (shape === 'heart') { w = Math.max(6, Math.min((band - 4) / 2.3, arc * 0.4)); out += layer('heart', n, r0, 0, w, off); }
+    else if (shape === 'paisley') { w = Math.max(10, Math.min(arc * 0.5, band * 0.45)); out += layer('paisley', n, r0, r1, w, off); }
+    else { w = Math.max(8, Math.min(arc * 0.47, band * 0.62)); out += layer(shape, n, r0, r1, w, off);
+      if (NESTS.has(shape) && band > 30 && rand() < lv.nest) out += layer(shape === 'spike' ? 'diamond' : shape, n, r0 + band * 0.2, r1 - band * 0.24, w * 0.5, off); }
+    if (!kid && w < arc * 0.36 && !round && shape !== 'heart') out += layer('dot', n, r0 + band * 0.16, 0, 3.4, off + 180 / n);
+    out += disc(r0 - 2, sw);
     r = r0 - 2; idx++;
   }
-  const cn = sym * (kid ? 1 : pick([1, 2]));
-  out += layer('petal', cn, 6, r - 4, Math.max(10, Math.min((2 * Math.PI * (r * 0.5)) / cn * 0.45, r * 0.4)), 0, 1) + C(CX, CY, kid ? 14 : 9, 2.8);
-  return out;
+  const cr = r - 4, cn = sym * (kid || cr < 56 ? 1 : 2);
+  out += layer('petal', cn, 6, cr, Math.max(8, Math.min((2 * Math.PI * (cr * 0.5)) / cn * 0.46, cr * 0.4)), 0, 1);
+  if (!kid && cr > 56) out += layer('petal', cn, 6, cr * 0.55, Math.max(6, Math.min((2 * Math.PI * (cr * 0.3)) / cn * 0.46, cr * 0.2)), 180 / cn);
+  return out + C(CX, CY, kid ? 14 : 8, 2.8);
 }
 
-const randomPage = (title, opts) => () => ({ title, svg: coloringPage(title, randomMandalaSvg(opts)), free: true });
-export const KID_MANDALA = { id: 'm-kid', title: 'Magic Mandala', emoji: '🔮', blurb: 'A new one every time!', make: randomPage('Magic Mandala', { kid: true }) };
+const make = (title, opts) => () => ({ title, svg: coloringPage(title, mandalaSvg(opts), { bare: !opts.kid }), free: true });
+export const KID_MANDALA = { id: 'm-kid', title: 'Magic Mandala', emoji: '🔮', blurb: 'A new one every time!', make: make('Magic Mandala', { kid: true }) };
 
 export const MANDALAS = [
-  { id: 'm-new', title: 'Random Mandala', emoji: '🎲', blurb: 'A brand new one each time', make: randomPage('Random Mandala', { detail: 'simple' }) },
-  { id: 'm-new2', title: 'Random: Intricate', emoji: '🌀', blurb: 'Fine detail, brand new', make: randomPage('Random Mandala', { detail: 'intricate' }) },
-  { id: 'm-lotus', title: 'Lotus Mandala', emoji: '🪷', blurb: 'Calm and flowing', make: lotusMandala },
-  { id: 'm-sun', title: 'Sun & Moon', emoji: '☀️', blurb: 'Rays and petals', make: sunMandala },
-  { id: 'm-flower', title: 'Flower Mandala', emoji: '🌼', blurb: 'Eight blooms in a ring', make: floralMandala },
-  { id: 'm-star', title: 'Star Mandala', emoji: '⭐', blurb: 'Sharp and sparkly', make: starMandala },
-  { id: 'm-peacock', title: 'Peacock Mandala', emoji: '🦚', blurb: 'Feathers with eyes', make: peacockMandala },
-  { id: 'm-paisley', title: 'Paisley Mandala', emoji: '🌀', blurb: 'Swirling paisley', make: paisleyMandala },
+  { id: 'm-new', title: 'Random Mandala', emoji: '🎲', blurb: 'Brand new each time', make: make('Random Mandala', { detail: 'rich' }) },
+  { id: 'm-new2', title: 'Random: Ultra Detailed', emoji: '🌀', blurb: 'Very fine detail, brand new', make: make('Random Ultra Mandala', { detail: 'ultra' }) },
+  { id: 'm-lotus', title: 'Lotus Mandala', emoji: '🪷', blurb: 'Petals within petals', make: make('Lotus Mandala', { seed: 11, fold: 8, detail: 'ultra', shapes: ['petal', 'petal', 'drop', 'eye'] }) },
+  { id: 'm-sun', title: 'Sun & Moon', emoji: '☀️', blurb: 'Rays and petals', make: make('Sun and Moon Mandala', { seed: 21, fold: 12, detail: 'ultra', shapes: ['spike', 'diamond', 'petal', 'drop', 'dot'] }) },
+  { id: 'm-flower', title: 'Flower Mandala', emoji: '🌼', blurb: 'Blooms and hearts', make: make('Flower Mandala', { seed: 31, fold: 8, detail: 'ultra', shapes: ['petal', 'heart', 'ring', 'drop', 'eye'] }) },
+  { id: 'm-star', title: 'Star Mandala', emoji: '⭐', blurb: 'Sharp and sparkly', make: make('Star Mandala', { seed: 41, fold: 8, detail: 'ultra', shapes: ['spike', 'diamond', 'spike', 'heart', 'dot'] }) },
+  { id: 'm-peacock', title: 'Peacock Mandala', emoji: '🦚', blurb: 'Feathers with eyes', make: make('Peacock Mandala', { seed: 51, fold: 12, detail: 'ultra', shapes: ['eye', 'drop', 'paisley', 'dot', 'petal'] }) },
+  { id: 'm-paisley', title: 'Paisley Mandala', emoji: '🌀', blurb: 'Swirling paisley', make: make('Paisley Mandala', { seed: 61, fold: 8, detail: 'ultra', shapes: ['paisley', 'drop', 'petal', 'ring', 'heart'] }) },
   { id: 'm-zen', title: 'Zentangle Sampler', emoji: '🔲', blurb: '12 pattern squares', make: zentangleSampler },
 ];
