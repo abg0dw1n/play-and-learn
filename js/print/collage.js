@@ -7,7 +7,7 @@ import { layer, disc, scallop, SHAPES, rng, CX, CY } from './mandalas.js';
 const f = (n) => +(+n).toFixed(1);
 
 // Flower recipes, drawn around (CX, CY) with an outer radius of about 100.
-const FLOWERS = {
+export const FLOWERS = {
   daisy: () => layer('petal', 12, 40, 100, 21, 0, 1) + layer('petal', 12, 46, 74, 10, 15) + disc(42, 2.6) + layer('dot', 16, 30, 0, 4) + C(CX, CY, 15, 2.6) + C(CX, CY, 6, 2),
   rose: () => layer('petal', 8, 56, 100, 32, 0, 1) + layer('petal', 8, 36, 78, 21, 22.5) + layer('petal', 8, 16, 54, 14, 0) + C(CX, CY, 9, 2.4),
   scallop: () => scallop(16, 82, 18) + disc(62, 2.6) + layer('drop', 16, 30, 60, 9, 11.25) + disc(30, 2.4) + C(CX, CY, 14, 2.6),
@@ -25,12 +25,12 @@ const MOODS = {
 };
 
 /** A leaf pointing up from the origin, with a midrib and side veins. */
-function leaf(len, wid) {
+export function leaf(len, wid) {
   let o = P(`M0 0 C${f(wid)} ${f(-len * 0.3)} ${f(wid * 0.8)} ${f(-len * 0.75)} 0 ${f(-len)} C${f(-wid * 0.8)} ${f(-len * 0.75)} ${f(-wid)} ${f(-len * 0.3)} 0 0 Z`, 2.6) + L(`M0 ${f(-len * 0.06)} V${f(-len * 0.88)}`, 1.8);
   for (let k = 0; k < 4; k++) { const y = -len * (0.18 + 0.17 * k), dx = wid * (0.8 - k * 0.12); o += L(`M0 ${f(y)} q${f(dx * 0.6)} ${f(-len * 0.05)} ${f(dx)} ${f(-len * 0.13)}`, 1.5) + L(`M0 ${f(y)} q${f(-dx * 0.6)} ${f(-len * 0.05)} ${f(-dx)} ${f(-len * 0.13)}`, 1.5); }
   return o;
 }
-const place = (x, y, rot, body) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)})">${body}</g>`;
+export const place = (x, y, rot, body) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)})">${body}</g>`;
 
 /** @param {{seed?:number, mood?:keyof typeof MOODS}} o */
 export function collageSvg({ seed = Math.floor(Math.random() * 1e9), mood = 'garden' } = {}) {

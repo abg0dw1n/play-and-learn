@@ -3,6 +3,7 @@ import { coloringPage, INK } from './draw.js';
 import { P, L, C, E } from './soft.js';
 import { MANDALAS } from './mandalas.js';
 import { COLLAGES } from './collage.js';
+import { ORNATE } from './ornate.js';
 
 const f = (n) => +(+n).toFixed(1);
 const FONT = `font-family="'Arial Black', Impact, 'Helvetica Neue', Arial, sans-serif" font-weight="900"`;
@@ -53,6 +54,7 @@ export const FUNNY = [
 
 export const ADULT = [
   { group: 'Floral collages (new every time)', pages: COLLAGES },
+  { group: 'Ornate animals', pages: ORNATE },
   { group: 'Mandalas & patterns', pages: MANDALAS },
   { group: 'Funny & sweary', pages: FUNNY },
 ];
