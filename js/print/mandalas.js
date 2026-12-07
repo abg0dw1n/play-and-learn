@@ -115,3 +115,5 @@ export const MANDALAS = [
   { id: 'm-paisley', title: 'Paisley Mandala', emoji: '🌀', blurb: 'Swirling paisley', make: make('Paisley Mandala', { seed: 61, fold: 8, detail: 'ultra', shapes: ['paisley', 'drop', 'petal', 'ring', 'heart'] }) },
   { id: 'm-zen', title: 'Zentangle Sampler', emoji: '🔲', blurb: '12 pattern squares', make: zentangleSampler },
 ];
+
+export { layer, disc, scallop, SHAPES, rng, CX, CY };
