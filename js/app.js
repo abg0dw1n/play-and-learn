@@ -1,4 +1,4 @@
-// Simple hash router:  #/  (home)   #/world/<id>   #/play/<gameId>   #/stickers   #/sound-check   #/print   #/worksheets   #/worksheet/<id>
+// Simple hash router:  #/  (home)   #/world/<id>   #/play/<gameId>   #/stickers   #/sound-check   #/print   #/adult   #/worksheets   #/worksheet/<id>
 import { hush } from './core/voice.js';
 import { runChoiceGame } from './core/choice-game.js';
 import { renderMyWorld } from './ui/myworld.js';
@@ -36,7 +36,7 @@ function route() {
   if (!screenAllowed(page)) { location.replace('#/'); return; } // play lock: only home, worlds, games and stickers
   document.body.dataset.page = page || 'home';
   // Screens slide in from the right going deeper (home > world > game) and from the left coming back.
-  const depth = { world: 1, stickers: 1, print: 1, worksheets: 1, 'sound-check': 1, play: 2, worksheet: 2 }[page] ?? 0;
+  const depth = { world: 1, stickers: 1, print: 1, adult: 1, worksheets: 1, 'sound-check': 1, play: 2, worksheet: 2 }[page] ?? 0;
   app.classList.toggle('going-back', depth < lastDepth);
   lastDepth = depth;
   const wid = page === 'world' ? id : page === 'play' ? worldOf(id) : '';
@@ -55,6 +55,8 @@ function route() {
     cleanup = renderMyWorld(app, { onHome: () => go('#/'), onPrint: () => go('#/print') });
   } else if (page === 'print') {
     cleanup = renderPrintShop(app, { onHome: () => go('#/') });
+  } else if (page === 'adult') {
+    cleanup = renderPrintShop(app, { onHome: () => go('#/'), adult: true });
   } else if (page === 'worksheets') {
     cleanup = renderWorksheets(app, { onHome: () => go('#/'), onOpen: (wid) => go(`#/worksheet/${wid}`), onPrint: () => go('#/print') });
   } else if (page === 'worksheet' && /^[0-9a-f-]{36}$/i.test(id || '')) {

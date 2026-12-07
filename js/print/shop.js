@@ -9,6 +9,7 @@ import { burst } from '../core/confetti.js';
 import { SHEETS, COLORS } from './sheets.js';
 import { PRACTICE } from './practice.js';
 import { PIP_PAGES } from './pip-pages.js';
+import { ADULT } from './adult-pages.js';
 import { COLORING } from './coloring-pages.js';
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
@@ -50,7 +51,7 @@ async function printSheet(svg, title, say) {
   } catch { say('Could not get the page ready. Try again.'); }
 }
 
-export function renderPrintShop(root, { onHome }) {
+export function renderPrintShop(root, { onHome, adult = false }) {
   root.className = 'screen pr-screen';
   root.style.removeProperty('--accent');
   let diff = store.getDifficulty();
@@ -63,6 +64,16 @@ export function renderPrintShop(root, { onHome }) {
 
   function menu() {
     root.innerHTML = '';
+    if (adult) {
+      root.append(
+        el('header', { class: 'topbar pr-ui' },
+          el('button', { class: 'icon-btn', 'aria-label': 'Home', onclick: onHome }, '🏠'),
+          el('h2', { class: 'ws-title' }, 'Adult Coloring'),
+          soundToggle()),
+        el('p', { class: 'home-sub pr-ui' }, 'For grown-ups only. Print a page, or color it right here.'),
+        ...ADULT.flatMap((g) => [el('h3', { class: 'pr-group pr-ui' }, g.group), grid(g.pages, '#7c5cbf')]));
+      return;
+    }
     root.append(
       el('header', { class: 'topbar pr-ui' },
         el('button', { class: 'icon-btn', 'aria-label': 'Home', onclick: onHome }, '🏠'),

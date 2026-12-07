@@ -1,6 +1,6 @@
 // The free coloring pages, all in the soft, happy style (see soft.js). Picture area: 650 x 800.
 import { P, L, C, E, B, RR, T, at, mirrorPts, SL, happyFace, star, heart, cloud, sun, flower, butterfly, birds, bunting, hills, meadow, tree } from './soft.js';
-import { mermaidPicture } from './mermaid.js';
+import { princessPicture, fairyPicture, mermaidPicture } from './soft-people.js';
 import { unicornPicture, petsPicture, dinoPicture } from './soft-animals.js';
 import { butterflyGardenPicture, underTheSeaPicture, magicCastlePicture, balloonRidePicture } from './soft-scenes.js';
 
@@ -66,9 +66,7 @@ function castle(x, y, s = 1) { // x = left edge, y = ground
 }
 
 export const PAGES = [
-  { id: 'princess', title: 'Princess', emoji: '👸', draw: () => bunting(0, 16, 650, 16, 12, 12) + sun(570, 120, 34) + cloud(120, 150, 1) + cloud(380, 120, 0.8, true)
-    + birds([[230, 220], [262, 200, 0.8]]) + castle(395, 560, 0.72) + hills(610) + meadow(700)
-    + at(240, 150, 0.98, girl({ crown: true })) + butterfly(70, 330, 1.1) + butterfly(600, 470, 0.9) + heart(470, 630, 0.8) + star(60, 250, 14) + star(470, 270, 12) },
+  { id: 'princess', title: 'Princess', emoji: '👸', draw: princessPicture },
 
   { id: 'unicorn', title: 'Unicorn', emoji: '🦄', draw: unicornPicture },
 
@@ -76,15 +74,7 @@ export const PAGES = [
 
   { id: 'mermaid', title: 'Mermaid', emoji: '🧜‍♀️', draw: mermaidPicture },
 
-  { id: 'fairy', title: 'Flower Fairy', emoji: '🧚', draw: () => {
-    let o = sun(570, 90, 32) + cloud(140, 120, 1, true) + birds([[300, 80], [330, 62, 0.8]]) + star(60, 230, 14) + star(600, 250, 12) + star(520, 170, 10);
-    o += hills(610) + meadow(705);
-    const mush = (x, y, s) => B([[x - 50 * s, y], [x - 46 * s, y - 34 * s], [x, y - 56 * s], [x + 46 * s, y - 34 * s], [x + 50 * s, y], [x, y + 10 * s]], 3.5)
-      + B([[x - 16 * s, y + 4 * s], [x + 16 * s, y + 4 * s], [x + 18 * s, y + 52 * s], [x - 18 * s, y + 52 * s]], 3.5) + C(x - 22 * s, y - 24 * s, 8 * s, 2.4) + C(x + 12 * s, y - 36 * s, 10 * s, 2.4) + C(x + 30 * s, y - 12 * s, 6 * s, 2.4)
-      + happyFace(x, y + 22 * s, 0.45 * s, { lashes: false, cheeks: false, gap: 16 });
-    o += mush(100, 630, 1.2) + mush(560, 660, 1);
-    o += at(325, 140, 0.92, girl({ wings: true, wand: true, flowerHair: true }));
-    return o + heart(600, 560, 0.7) + heart(60, 520, 0.6) + butterfly(590, 420, 1) + butterfly(70, 440, 0.9); } },
+  { id: 'fairy', title: 'Flower Fairy', emoji: '🧚', draw: fairyPicture },
 
   { id: 'butterflies', title: 'Butterfly Garden', emoji: '🦋', draw: butterflyGardenPicture },
 

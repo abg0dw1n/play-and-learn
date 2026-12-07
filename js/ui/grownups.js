@@ -218,6 +218,7 @@ export function openGrownUps({ go, done }) {
       // type=button so pressing Enter in the name box saves (Done) instead of opening a link
       el('button', { type: 'button', class: 'sc-link', onclick: () => dialog.close('soundcheck') }, '🔊 Sound Check: voice and letter sounds'),
       el('button', { type: 'button', class: 'sc-link', onclick: () => dialog.close('worksheets') }, '📄 My Worksheets: upload her school sheets'),
+      el('button', { type: 'button', class: 'sc-link', onclick: () => dialog.close('adult') }, '🖍️ Adult coloring: mandalas and funny pages (just for you)'),
       el('h3', {}, 'Reward goal'),
       el('p', { class: 'lock-note' }, 'Pick a treat and how many new stickers earn it.'),
       el('label', {}, 'Treat', goalLabel), el('label', {}, 'Picture', goalIcon), el('label', {}, 'New stickers needed', goalNeed), goalNote, goalSet, goalClear,
@@ -234,6 +235,7 @@ export function openGrownUps({ go, done }) {
     dialog.remove();
     if (dialog.returnValue === 'soundcheck') go('#/sound-check');
     else if (dialog.returnValue === 'worksheets') go('#/worksheets');
+    else if (dialog.returnValue === 'adult') go('#/adult');
     else if (dialog.returnValue === 'lock') startLock().then((ok) => (ok ? go('#/') : done()));
     else done();
   });

@@ -53,6 +53,9 @@ Super Star color by word uses harder words. **Coloring pages**: 12 drawn picture
 mermaid, fairy, butterflies, sweets, puppy and kitty, dinosaur, under the sea, teddy picnic, hot air balloon), plus (`js/print/pip-pages.js`) each Pip friend as an outline in a meadow,
 beach, space or snow scene ("New one" changes the scene); color on screen with crayons, or print.
 
+
+**Adult coloring** (`#/adult`, linked only from the Grown-ups dialog and blocked by the play lock): seven mandala / zentangle pages (`js/print/mandalas.js`, built from rings of repeated shapes) and eight funny, sweary lettering sheets (`js/print/adult-pages.js`). They use the same viewer as the kids' pages, so they can be colored on screen or printed.
+
 ## My Worksheets (grown-ups)
 Parents add photos, scans or PDFs of her school sheets and see them on any device. Home → **My Worksheets** (🔒) →
 the first time, choose a parent passcode; after that each phone or tablet asks for it once (stays signed in 30 days).
