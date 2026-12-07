@@ -10,6 +10,7 @@ import { SHEETS, COLORS } from './sheets.js';
 import { PRACTICE } from './practice.js';
 import { PIP_PAGES } from './pip-pages.js';
 import { ADULT } from './adult-pages.js';
+import { KID_MANDALA } from './mandalas.js';
 import { COLORING } from './coloring-pages.js';
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
@@ -85,7 +86,7 @@ export function renderPrintShop(root, { onHome, adult = false }) {
       el('h3', { class: 'pr-group pr-ui' }, '🎨 Fun pages'),
       grid(SHEETS, '#ff7aa8'),
       el('h3', { class: 'pr-group pr-ui' }, '🖍️ Coloring pages'),
-      grid([...COLORING, ...PIP_PAGES], '#ffb400'),
+      grid([...COLORING, ...PIP_PAGES, KID_MANDALA], '#ffb400'),
       el('h3', { class: 'pr-group pr-ui' }, '🌈 My World'),
       grid(WORLD_SHEETS, '#43b05c'));
   }

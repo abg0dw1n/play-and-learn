@@ -86,7 +86,51 @@ export function zentangleSampler() {
   return { title: 'Zentangle Sampler', svg: coloringPage('Zentangle Sampler', o), free: true };
 }
 
+
+// ---- random mandala generator: every call draws a brand new one ----
+const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const ADULT_SHAPES = ['petal', 'petal', 'drop', 'spike', 'diamond', 'eye', 'paisley', 'heart', 'dot', 'ring'];
+const KID_SHAPES = ['petal', 'petal', 'drop', 'diamond', 'heart', 'ring'];
+
+/** @param {{seed?:number, kid?:boolean, detail?:'simple'|'intricate', fold?:number}} o */
+export function randomMandalaSvg({ seed = Math.floor(Math.random() * 1e9), kid = false, detail = 'simple', fold } = {}) {
+  const rand = rng(seed), pick = (a) => a[Math.floor(rand() * a.length)];
+  const sym = fold || (kid ? pick([6, 8]) : pick([6, 8, 8, 12]));
+  const fine = detail === 'intricate' && !kid;
+  const shapes = kid ? KID_SHAPES : ADULT_SHAPES;
+  const [bandMin, bandMax] = kid ? [64, 104] : fine ? [30, 56] : [44, 80];
+  let out = disc(306, 4.4), r = 296, idx = 0, lastShape = '';
+  const minCore = kid ? 70 : 52;
+  if (kid || rand() < 0.7) {
+    const n = sym * (kid ? 3 : pick([3, 4, 5])), bump = Math.min((Math.PI * 280 / n) * 0.9, kid ? 34 : 20), sr = 303 - bump;
+    out += scallop(n, sr, bump) + disc(sr - bump - 2, kid ? 2.8 : 2.4); r = sr - bump - 4;
+  }
+  while (r - minCore > bandMin * 0.8) {
+    let band = Math.min(bandMin + rand() * (bandMax - bandMin), r - minCore);
+    if (r - band - minCore < bandMin * 0.7) band = r - minCore; // use up the remainder
+    const r1 = r - 6, r0 = r - band;
+    let shape = pick(shapes); while (shape === lastShape) shape = pick(shapes); lastShape = shape;
+    const mid = (r0 + r1) / 2, mult = Math.max(1, Math.round((2 * Math.PI * mid) / (sym * (band * (shape === 'dot' || shape === 'ring' ? 0.9 : 1.15)))));
+    const n = sym * Math.min(mult, fine ? 4 : 3), arc = (2 * Math.PI * r0) / n, off = idx % 2 ? 180 / n : 0;
+    const arcMid = (2 * Math.PI * mid) / n;
+    if (shape === 'dot' || shape === 'ring') out += layer(shape, n, mid, 0, Math.max(5, Math.min(band * 0.42, arcMid * 0.38)), off);
+    else if (shape === 'heart') out += layer('heart', n, r0, 0, Math.max(6, Math.min((band - 4) / 2.3, arc * 0.4)), off);
+    else if (shape === 'paisley') out += layer('paisley', n, r0, r1, Math.max(10, Math.min(arc * 0.5, band * 0.45)), off);
+    else out += layer(shape, n, r0, r1, Math.max(8, Math.min(arc * 0.47, band * 0.62)), off);
+    out += disc(r0 - 2, kid ? 2.8 : 2.4);
+    r = r0 - 2; idx++;
+  }
+  const cn = sym * (kid ? 1 : pick([1, 2]));
+  out += layer('petal', cn, 6, r - 4, Math.max(10, Math.min((2 * Math.PI * (r * 0.5)) / cn * 0.45, r * 0.4)), 0, 1) + C(CX, CY, kid ? 14 : 9, 2.8);
+  return out;
+}
+
+const randomPage = (title, opts) => () => ({ title, svg: coloringPage(title, randomMandalaSvg(opts)), free: true });
+export const KID_MANDALA = { id: 'm-kid', title: 'Magic Mandala', emoji: '🔮', blurb: 'A new one every time!', make: randomPage('Magic Mandala', { kid: true }) };
+
 export const MANDALAS = [
+  { id: 'm-new', title: 'Random Mandala', emoji: '🎲', blurb: 'A brand new one each time', make: randomPage('Random Mandala', { detail: 'simple' }) },
+  { id: 'm-new2', title: 'Random: Intricate', emoji: '🌀', blurb: 'Fine detail, brand new', make: randomPage('Random Mandala', { detail: 'intricate' }) },
   { id: 'm-lotus', title: 'Lotus Mandala', emoji: '🪷', blurb: 'Calm and flowing', make: lotusMandala },
   { id: 'm-sun', title: 'Sun & Moon', emoji: '☀️', blurb: 'Rays and petals', make: sunMandala },
   { id: 'm-flower', title: 'Flower Mandala', emoji: '🌼', blurb: 'Eight blooms in a ring', make: floralMandala },
